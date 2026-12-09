@@ -4,31 +4,29 @@ using Microsoft.Maui.Controls.Shapes;
 
 namespace BayrakAvi.Controls;
 
-/// <summary>Small flags in a row; tapping one makes it the flag hidden in the holes.</summary>
+/// <summary>Small flat flags in one row; tapping one makes it the flag hidden in the holes.</summary>
 public sealed class FlagPicker : ContentView
 {
-    const double FlagScale = 0.4;                // a FlagView is 96 x 112; shown at 40 %
+    const double SwatchHeight = 22, SwatchWidth = SwatchHeight * 1.5;   // flags are 1.5 : 1
     readonly Dictionary<string, Border> items = [];
 
     public FlagPicker()
     {
-        var row = new FlexLayout { Wrap = Microsoft.Maui.Layouts.FlexWrap.Wrap };
+        // A fixed grid, one column per flag: a wrapping FlexLayout measured these wrongly and hid them.
+        var row = new Grid { ColumnSpacing = 4, HorizontalOptions = LayoutOptions.Start };
         foreach (var design in FlagDesign.All)
         {
-            var flag = new FlagView { Code = design.Code, Scale = FlagScale, AnchorX = 0, AnchorY = 0 };
             var item = new Border
             {
-                WidthRequest = 44,
-                HeightRequest = 50,
-                Margin = new Thickness(0, 0, 4, 4),
+                Padding = 3,
                 StrokeThickness = 2,
                 StrokeShape = new RoundRectangle { CornerRadius = 0 },
-                // the cloth starts 19 px from the pole side and is 72 px long; centre it in the box
-                Content = new Grid { WidthRequest = 96 * FlagScale, HeightRequest = 112 * FlagScale, Margin = new Thickness(-6, 0, 0, 0), Children = { flag } },
+                Content = Swatch(design),
             };
             item.GestureRecognizers.Add(new TapGestureRecognizer { Command = new Command(() => GameSettings.FlagCode = design.Code) });
             items[design.Code] = item;
-            row.Add(item);
+            row.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
+            row.Add(item, row.ColumnDefinitions.Count - 1);
         }
         Content = row;
 
@@ -37,13 +35,37 @@ public sealed class FlagPicker : ContentView
         Refresh();
     }
 
+    /// <summary>The flag drawn flat at swatch size from the same design the waving flag uses.</summary>
+    static Grid Swatch(FlagDesign design)
+    {
+        var grid = new Grid
+        {
+            WidthRequest = SwatchWidth,
+            HeightRequest = SwatchHeight,
+            BackgroundColor = design.Field,
+            IsClippedToBounds = true,
+        };
+        foreach (var part in design.Parts)
+        {
+            grid.Add(new Border
+            {
+                StrokeThickness = 0,
+                Background = part.Color,
+                WidthRequest = SwatchWidth,
+                HeightRequest = SwatchHeight,
+                StrokeShape = new Polygon { Points = [.. part.Outline.Select(p => new Point(p.X * SwatchHeight, p.Y * SwatchHeight))] },
+            });
+        }
+        return grid;
+    }
+
     void Refresh()
     {
         foreach (var (code, item) in items)
         {
             bool selected = code == GameSettings.FlagCode;
             item.Stroke = selected ? (Color)Application.Current!.Resources["Accent"] : Colors.Transparent;
-            item.Opacity = selected ? 1 : 0.55;
+            item.Opacity = selected ? 1 : 0.6;
             SemanticProperties.SetDescription(item, Loc.Instance[$"Flag_{code}"]);
         }
     }
