@@ -1,0 +1,78 @@
+# Bayrak Avı
+
+Kapakların altına saklanan bayrağı bulma oyunu. .NET MAUI ile Windows için yazıldı.
+BIL205 dönem ödevi, 2026.
+
+**Geliştiriciler:** Uğur Yalçın, Ömer Kızıl, Yunus Emre Kaba, İsmail Efe Telli
+
+## Nasıl oynanır
+
+1. Bayrak kapaklardan birinin altına saklanır.
+2. İstersen ilk kapağı açmadan önce yerini tahmin et: doğruysa **+50**, yanlışsa **-50** puan.
+3. Kapakları tek tek aç. Bayrağı ne kadar erken bulursan o kadar çok puan alırsın.
+4. Tek kapak kalınca bayrak orada olmak zorundadır; o kapak kendiliğinden açılır.
+
+Puanlar ilk denemede 100'den son denemede 25'e eşit adımlarla düşer:
+
+| Kapak | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+|---|---|---|---|---|---|---|---|---|---|
+| 4 (Kolay) | 100 | 75 | 50 | 25 | | | | | |
+| 6 (Orta) | 100 | 85 | 70 | 55 | 40 | 25 | | | |
+| 9 (Zor) | 100 | 90 | 80 | 70 | 65 | 55 | 45 | 35 | 25 |
+
+**Jokerler** (her oyunda birer kez):
+- *Boş kapak ele:* boş bir kapağı hak harcamadan oyundan çıkarır.
+- *Tek mi çift mi?:* bayrağın tek mi çift numaralı bir kapakta olduğunu söyler.
+
+Joker kullanıldıktan sonra o turda tahmin yapılamaz; önceden yapılan tahmin geçerli kalır.
+
+**Klavye:** 1–9 tuşları kapak açar, Esc geri döner (tur sırasında menüye çıkar).
+
+## Özellikler
+
+- Zorluk (4, 6 veya 9 kapak) ve tur sayısı (1 veya 3); çok turda puanlar toplanır.
+- Birden fazla oyuncu sırayla oynar; "Sonuçlar" listesi puana, eşitlikte süreye göre sıralar.
+- Her zorluk ve tur sayısı için ayrı rekor. Rekor için puan 0'dan büyük olmalı; eşit puanda daha kısa süre rekoru alır.
+- 8 başarım (rozet). Tahmin serisi her oyuncu için ayrı sayılır.
+- 7 bayraktan biri seçilebilir: Türkiye, Azerbaycan, Almanya, Fransa, İtalya, Ukrayna, Japonya.
+- 4 dil: Türkçe, English, Русский, Deutsch.
+- Piksel sanat tasarımı: kapak, toz ve kupa animasyonları Blender'da çizildi; ses efektleri koddan üretildi.
+
+## Çalıştırma
+
+Gerekenler: Windows 10/11, [.NET 10 SDK](https://dotnet.microsoft.com/download) ve MAUI iş yükü
+(`dotnet workload install maui`), ya da Visual Studio 2022/2026 içinde ".NET MAUI" iş yükü.
+
+Visual Studio'da `BayrakAvi.sln` dosyasını aç, hedef olarak **Windows Machine** seç ve çalıştır.
+Komut satırından:
+
+```powershell
+dotnet build BayrakAvi.csproj -f net10.0-windows10.0.19041.0
+dotnet run --project BayrakAvi.csproj -f net10.0-windows10.0.19041.0
+```
+
+## Testler
+
+Oyun kuralları (puan tablosu, tahmin, jokerler, rekor kuralı) `BayrakAvi.Tests` projesinde birim testlerle denenir:
+
+```powershell
+dotnet test BayrakAvi.Tests/BayrakAvi.Tests.csproj
+```
+
+## Proje yapısı
+
+| Klasör / dosya | İçerik |
+|---|---|
+| `Models/GameEngine.cs` | Bir turun kuralları: bayrağın yeri, puan, tahmin, jokerler |
+| `Models/RecordRules.cs`, `BestScore.cs` | Rekor kuralı ve rekorların kaydı |
+| `Models/Achievements.cs` | Başarımlar |
+| `Models/GameSettings.cs`, `FlagDesign.cs` | Ayarlar ve bayrak çizimleri |
+| `MainPage.xaml(.cs)`, `MainPage.Menus.cs` | Ekranlar ve oyun akışı |
+| `Controls/` | Kapak, dalgalanan bayrak, seçim satırları gibi görünümler |
+| `Localization/` | 4 dildeki bütün metinler |
+| `Tools/` | Piksel sanat, Blender sprite'ları ve ses efektlerini üreten betikler |
+| `BayrakAvi.Tests/` | Birim testleri |
+
+## Lisanslar
+
+Yazı tipi: [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans), SIL Open Font License (`Licenses/PixelifySans-OFL.txt`).

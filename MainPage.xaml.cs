@@ -23,6 +23,7 @@ public partial class MainPage : ContentPage
     bool? hintOdd;                              // the hint joker's answer this round, shown under the jokers
     Border? cardBeforeResults;
     Task toasts = Task.CompletedTask;           // achievement notes are shown one after another
+    int flow;                                   // changes when a game starts or is left: older waits then stop
 
     public MainPage()
     {
@@ -49,6 +50,7 @@ public partial class MainPage : ContentPage
 
     void OnStartClicked(object? sender, EventArgs e)
     {
+        if (CurrentCard() != StartCard) return;   // Enter and a click together: start once
         player = NameEntry.Text?.Trim() ?? "";
         NameError.IsVisible = player.Length == 0;
         if (player.Length == 0) return;
@@ -63,6 +65,7 @@ public partial class MainPage : ContentPage
 
     async void StartRound()
     {
+        int id = ++flow;
         game.NewRound(GameSettings.HoleCount);
         if (holes.Length != game.HoleCount) BuildBoard(game.HoleCount);
         foreach (var hole in holes) hole.Reset();
@@ -78,6 +81,7 @@ public partial class MainPage : ContentPage
         // result card hides left stale pieces of that card and the lids on screen.
         await Task.Delay(250);
         await Task.WhenAll(holes.Select(hole => hole.WobbleAsync()));
+        if (id != flow) return;   // the player left meanwhile
         busy = false;
         RefreshStats();
 
@@ -93,6 +97,7 @@ public partial class MainPage : ContentPage
         if (busy || !clock.IsRunning || !game.CanOpen(hole.Number)) return;
 
         busy = true;
+        int id = flow;
         bool found = game.Open(hole.Number);
         if (found) clock.Stop();
         RefreshStats();
@@ -109,6 +114,7 @@ public partial class MainPage : ContentPage
             if (game.OnlyClosedHole is int last)   // one lid left: the flag must be there, open it for the player
             {
                 await Task.Delay(350);
+                if (id != flow) return;
                 busy = false;
                 await OpenHoleAsync(holes[last - 1]);
                 return;
@@ -119,11 +125,12 @@ public partial class MainPage : ContentPage
 
     async Task FinishRoundAsync()
     {
+        int id = flow;
         ticker.Stop();
         roundScores.Add(game.Score);
         bool lastRound = roundScores.Count == GameSettings.Rounds;
         bool newRecord = false;
-        var earned = Achievements.AfterRound(game, GameSettings.FlagCode);
+        var earned = Achievements.AfterRound(game, GameSettings.FlagCode, player);
 
         if (lastRound)
         {
@@ -136,11 +143,18 @@ public partial class MainPage : ContentPage
 
         FillResultCard(lastRound, newRecord);
         await Task.Delay(1400);   // let the flag rise first
+        if (id != flow) return;   // left to the menu meanwhile: the game is over, no card
         await ShowResultCardAsync(newRecord, earned);
     }
 
     async Task ShowResultCardAsync(bool newRecord, List<string> earned)
     {
+        if (CurrentCard() == ResultsCard)   // the results list was opened meanwhile: show the card when it closes
+        {
+            cardBeforeResults = ResultCard;
+            ShowToasts(earned, 0);
+            return;
+        }
         ShowCard(ResultCard);
         Sfx.Play(newRecord ? "record" : "found");
         var wave = ResultFlag.WaveAsync(newRecord ? 4 : 2);   // a record gets a longer flutter
@@ -149,7 +163,7 @@ public partial class MainPage : ContentPage
             ResultTrophy.Play();
             await PulseAsync(ResultBestBadge);
         }
-        ShowToasts(earned);
+        ShowToasts(earned, newRecord ? 500 : 900);   // after the found/record sound, not over it
         await wave;
     }
 
@@ -178,14 +192,15 @@ public partial class MainPage : ContentPage
 
     // ---------- Achievements ----------
 
-    void ShowToasts(List<string> ids)
+    void ShowToasts(List<string> ids, int delayMs)
     {
-        if (ids.Count > 0) toasts = ShowToastsAsync(toasts, ids);
+        if (ids.Count > 0) toasts = ShowToastsAsync(toasts, ids, delayMs);
     }
 
-    async Task ShowToastsAsync(Task previous, List<string> ids)
+    async Task ShowToastsAsync(Task previous, List<string> ids, int delayMs)
     {
         await previous;
+        await Task.Delay(delayMs);
         foreach (var id in ids)
         {
             AchievementToastName.Text = T[$"Ach_{id}"];
@@ -225,6 +240,7 @@ public partial class MainPage : ContentPage
 
     void OnResultNextClicked(object? sender, EventArgs e)
     {
+        if (CurrentCard() != ResultCard) return;   // a double click: act once
         if (roundScores.Count < GameSettings.Rounds) StartRound();
         else OnPlayClicked(sender, e);   // next player: back to the name card
     }
@@ -238,6 +254,7 @@ public partial class MainPage : ContentPage
 
         results.Clear();
         StopClock();
+        flow++;
         ShowCard(MenuCard);
     }
 
@@ -266,12 +283,12 @@ public partial class MainPage : ContentPage
         return true;
     }
 
-    /// <summary>Escape: closes the results list, or goes back to the menu from another card.</summary>
+    /// <summary>Escape: closes the results list, or goes back to the menu from another card or from a round.</summary>
     bool GoBack()
     {
         var card = CurrentCard();
         if (card == ResultsCard) OnCloseResultsClicked(null, EventArgs.Empty);
-        else if (card is not null && card != MenuCard) OnBackToMenuClicked(null, EventArgs.Empty);
+        else if (card != MenuCard) OnBackToMenuClicked(null, EventArgs.Empty);   // also mid-round (no card): ends it
         else return false;
         return true;
     }
@@ -295,6 +312,7 @@ public partial class MainPage : ContentPage
         foreach (var hole in holes)
         {
             hole.Tapped += OnHoleTapped;
+            SemanticProperties.SetDescription(hole, T.Format("HoleName", hole.Number));
             HolesGrid.Add(hole, (hole.Number - 1) % columns, (hole.Number - 1) / columns);
         }
 
@@ -373,6 +391,7 @@ public partial class MainPage : ContentPage
         RefreshStats();
         RefreshBest();
         RefreshRules();
+        foreach (var hole in holes) SemanticProperties.SetDescription(hole, T.Format("HoleName", hole.Number));
         if (Window is not null) Window.Title = T["AppName"];
     }
 

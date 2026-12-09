@@ -5,6 +5,8 @@ VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BayrakAvi", "BayrakAvi.csproj", "{3F9F1148-B6BE-4C67-BDA6-3BC24FFD34DB}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BayrakAvi.Tests", "BayrakAvi.Tests\BayrakAvi.Tests.csproj", "{3F667CAC-3F44-4FC5-994F-0DD833688ED3}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -27,6 +29,18 @@ Global
 		{3F9F1148-B6BE-4C67-BDA6-3BC24FFD34DB}.Release|x64.Build.0 = Release|Any CPU
 		{3F9F1148-B6BE-4C67-BDA6-3BC24FFD34DB}.Release|x86.ActiveCfg = Release|Any CPU
 		{3F9F1148-B6BE-4C67-BDA6-3BC24FFD34DB}.Release|x86.Build.0 = Release|Any CPU
+		{3F667CAC-3F44-4FC5-994F-0DD833688ED3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3F667CAC-3F44-4FC5-994F-0DD833688ED3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3F667CAC-3F44-4FC5-994F-0DD833688ED3}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{3F667CAC-3F44-4FC5-994F-0DD833688ED3}.Debug|x64.Build.0 = Debug|Any CPU
+		{3F667CAC-3F44-4FC5-994F-0DD833688ED3}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{3F667CAC-3F44-4FC5-994F-0DD833688ED3}.Debug|x86.Build.0 = Debug|Any CPU
+		{3F667CAC-3F44-4FC5-994F-0DD833688ED3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3F667CAC-3F44-4FC5-994F-0DD833688ED3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3F667CAC-3F44-4FC5-994F-0DD833688ED3}.Release|x64.ActiveCfg = Release|Any CPU
+		{3F667CAC-3F44-4FC5-994F-0DD833688ED3}.Release|x64.Build.0 = Release|Any CPU
+		{3F667CAC-3F44-4FC5-994F-0DD833688ED3}.Release|x86.ActiveCfg = Release|Any CPU
+		{3F667CAC-3F44-4FC5-994F-0DD833688ED3}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

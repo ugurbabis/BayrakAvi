@@ -20,7 +20,7 @@ public static class Achievements
     public static int UnlockedCount => All.Count(IsUnlocked);
 
     /// <summary>Checks a finished round. Returns the badges unlocked just now.</summary>
-    public static List<string> AfterRound(GameEngine game, string flagCode)
+    public static List<string> AfterRound(GameEngine game, string flagCode, string player)
     {
         var earned = new List<string> { FirstFlag };
         if (game.TriesUsed == 1)
@@ -32,12 +32,13 @@ public static class Achievements
         if (game.GuessPoints > 0)
         {
             earned.Add(Oracle);
-            GuessStreak++;
-            if (GuessStreak >= StreakLength) earned.Add(OracleStreak);
+            int streak = GetGuessStreak(player) + 1;
+            SetGuessStreak(player, streak);
+            if (streak >= StreakLength) earned.Add(OracleStreak);
         }
         else if (game.GuessPoints < 0)
         {
-            GuessStreak = 0;
+            SetGuessStreak(player, 0);
         }
 
         var flags = FlagsFound;
@@ -79,10 +80,11 @@ public static class Achievements
         set => Preferences.Default.Set("flags_found", string.Join(',', value));
     }
 
-    // Correct guesses in a row, across rounds and games. A round without a guess does not break it.
-    static int GuessStreak
-    {
-        get => Preferences.Default.Get("guess_streak", 0);
-        set => Preferences.Default.Set("guess_streak", value);
-    }
+    // Correct guesses in a row by one player (same name = same player), across rounds and games.
+    // A round without a guess does not break it. Kept per player: several people take turns on one device.
+    static int GetGuessStreak(string player) => Preferences.Default.Get(StreakKey(player), 0);
+
+    static void SetGuessStreak(string player, int value) => Preferences.Default.Set(StreakKey(player), value);
+
+    static string StreakKey(string player) => $"guess_streak_{player.Trim().ToLowerInvariant()}";
 }

@@ -67,7 +67,8 @@ public partial class MainPage
 
     void OnBackToMenuClicked(object? sender, EventArgs e)
     {
-        StopClock();   // leaving a game in the middle ends it
+        StopClock();
+        flow++;   // stops a round start or a result card still waiting   // leaving a game in the middle ends it
         ShowCard(MenuCard);
     }
 

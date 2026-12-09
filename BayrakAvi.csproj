@@ -1,6 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
+		<!-- The unit tests live in their own project inside this folder; keep their files out of the app. -->
+		<DefaultItemExcludes>$(DefaultItemExcludes);BayrakAvi.Tests\**</DefaultItemExcludes>
 		<!-- Windows only for now. For Android: install the maui-android workload and add net10.0-android here. -->
 		<TargetFrameworks>net10.0-windows10.0.19041.0</TargetFrameworks>
 
@@ -62,13 +64,15 @@
 		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.16" />
 	</ItemGroup>
 
-	<!-- After every Windows build: copy the app to a fixed folder and point a Desktop shortcut at it,
-	     so the shortcut always opens the latest build. Close the running app before building. -->
+	<!-- Optional, for the developer's own machine only: after a Windows build, copy the app to a fixed
+	     folder and point a Desktop shortcut at it, so the shortcut always opens the latest build.
+	     Off unless the environment variable BAYRAKAVI_INSTALL is 1, so building the project on another
+	     computer never changes that computer. Close the running app before building. -->
 	<PropertyGroup>
 		<InstalledAppDir>$(LOCALAPPDATA)\BayrakAvi</InstalledAppDir>
 	</PropertyGroup>
 
-	<Target Name="UpdateDesktopShortcut" AfterTargets="Build" Condition="'$(TargetPlatformIdentifier)' == 'windows'">
+	<Target Name="UpdateDesktopShortcut" AfterTargets="Build" Condition="'$(TargetPlatformIdentifier)' == 'windows' And '$(BAYRAKAVI_INSTALL)' == '1'">
 		<ItemGroup>
 			<BuiltAppFiles Include="$(OutDir)**\*" />
 		</ItemGroup>
