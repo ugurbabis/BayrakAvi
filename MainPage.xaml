@@ -67,11 +67,9 @@
                             <Label Text="{l:T Joker}" Style="{StaticResource Caption}" VerticalOptions="Center" Margin="0,0,4,0" />
                             <Button x:Name="RemoveJokerButton" Grid.Column="1" Text="{l:T JokerRemove}" Style="{StaticResource Chip}"
                                     WidthRequest="-1" FontSize="14" Clicked="OnRemoveJokerClicked" />
-                            <Button x:Name="HintJokerButton" Grid.Column="2" Text="{l:T JokerHint}" Style="{StaticResource Chip}"
+                            <Button x:Name="HintJokerButton" Grid.Column="2" Style="{StaticResource Chip}"
                                     WidthRequest="-1" FontSize="14" Clicked="OnHintJokerClicked" />
                         </Grid>
-                        <Label x:Name="JokerInfo" Style="{StaticResource Caption}" CharacterSpacing="0" TextColor="{StaticResource Accent}"
-                               IsVisible="False" />
                     </VerticalStackLayout>
                 </Border>
             </Grid>

@@ -1,6 +1,6 @@
 """Builds the game's 3D props in Blender and renders their animation frames.
 
-Run with Blender 5.2 in the background (it does not touch any open file):
+Run with Blender 5.2 or later in the background (it does not touch any open file):
 
     blender -b --factory-startup --python Tools/render_sprites.py -- <raw output folder>
 
@@ -8,8 +8,8 @@ It writes small PNG frames (one pixel per art pixel) into <raw output folder>/<s
 Tools/pixelate_sprites.py then turns them into the pixel-art strips in Resources/Images.
 
 Sprites:
-  hole    44 x 52  the iron lid on its stone hole: 1 rest frame, 6 rattle frames, 12 opening frames
-  dust    44 x 52  a puff of dust out of an empty hole: 10 frames
+  hole    44 x HOLE_HEIGHT  the iron lid on its stone hole: 1 rest frame, 6 rattle frames, 12 opening frames
+  dust    44 x HOLE_HEIGHT  a puff of dust out of an empty hole: 10 frames
   trophy  40 x 40  a gold cup turning once: 16 frames
 """
 import math
@@ -20,6 +20,11 @@ import bpy
 from mathutils import Euler, Vector
 
 OUT = Path(sys.argv[sys.argv.index("--") + 1])
+
+# The hole frames were first laid out 52 px high; the open lid then stood out of the top of the
+# picture. HOLE_HEIGHT adds room above while every art pixel keeps its size and the hole stays put.
+BASE_HEIGHT, HOLE_HEIGHT = 52, 58   # 58: the fully open lid reaches row 1, the outline row 0
+BASE_SCALE = 2.95   # ortho scale for BASE_HEIGHT pixels
 
 
 # ---------- scene ----------
@@ -111,6 +116,15 @@ def camera(scene, width, height, ortho_scale, target, elevation_deg=30):
     scene.render.resolution_x = width
     scene.render.resolution_y = height
     scene.render.resolution_percentage = 100
+
+
+def hole_camera(scene):
+    """The hole camera, HOLE_HEIGHT px high: the extra rows are added above, the bottom stays where it was."""
+    unit = BASE_SCALE / BASE_HEIGHT                       # scene units per art pixel
+    elevation = math.radians(30)
+    up = Vector((0, math.sin(elevation), math.cos(elevation)))   # the camera's up direction
+    shift = (HOLE_HEIGHT - BASE_HEIGHT) / 2 * unit
+    camera(scene, 44, HOLE_HEIGHT, unit * HOLE_HEIGHT, Vector((0, 0.55, 0.55)) + shift * up)
 
 
 def render_frames(scene, folder, frames):
@@ -244,12 +258,12 @@ def trophy_frames(pivot):
 if __name__ == "__main__":
     scene = reset_scene()
     lights(scene)
-    camera(scene, 44, 52, 2.95, (0, 0.55, 0.55))
+    hole_camera(scene)
     render_frames(scene, OUT / "hole", hole_frames(build_hole()))
 
     scene = reset_scene()
     lights(scene)
-    camera(scene, 44, 52, 2.95, (0, 0.55, 0.55))
+    hole_camera(scene)
     render_frames(scene, OUT / "dust", dust_frames(build_dust()))
 
     scene = reset_scene()

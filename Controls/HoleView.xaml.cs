@@ -9,7 +9,7 @@ namespace BayrakAvi.Controls;
 public partial class HoleView : ContentView
 {
     const double DesignDiameter = 132;   // the hole was laid out at this size; other sizes scale from it
-    const double ArtWidth = 44, ArtHeight = 52;
+    const double ArtWidth = 44, ArtHeight = 58;
     const int RattleFirst = 1, RattleLast = 6, OpenFirst = 7, OpenLast = 18, DustCount = 10;
 
     readonly List<Image> holeFrames = [];

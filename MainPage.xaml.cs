@@ -300,7 +300,7 @@ public partial class MainPage : ContentPage
     {
         int columns = count == 4 ? 2 : 3;
         int rows = (count + columns - 1) / columns;
-        double diameter = count switch { 4 => 132, 6 => 112, _ => 96 };
+        double diameter = count switch { 4 => 132, 6 => 112, _ => 88 };   // 9 holes: three rows must fit below the horizon
 
         HolesGrid.Clear();
         HolesGrid.ColumnDefinitions.Clear();
@@ -339,9 +339,11 @@ public partial class MainPage : ContentPage
         GuessHint.Text = T[game.CanGuess ? "GuessOpen" : game.Guess is null ? "GuessNone" : "GuessLocked"];
 
         RemoveJokerButton.IsEnabled = removeJokerLeft && game.CanRemoveEmpty;
-        HintJokerButton.IsEnabled = hintJokerLeft && !game.IsOver;
-        JokerInfo.IsVisible = hintOdd is not null;
-        JokerInfo.Text = hintOdd is bool odd ? T[odd ? "HintOdd" : "HintEven"] : "";
+        // The hint's answer is shown on its own button, so the card never grows and pushes the holes up.
+        HintJokerButton.Text = hintOdd is bool odd ? T[odd ? "HintOdd" : "HintEven"] : T["JokerHint"];
+        HintJokerButton.IsEnabled = hintOdd is not null || (hintJokerLeft && !game.IsOver);
+        HintJokerButton.BackgroundColor = Res(hintOdd is null ? "Card" : "AccentSoft");
+        HintJokerButton.TextColor = Res(hintOdd is null ? "Text" : "Accent");
     }
 
     void RefreshBest()

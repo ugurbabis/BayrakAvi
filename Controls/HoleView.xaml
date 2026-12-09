@@ -24,8 +24,8 @@
         <!-- dust_00 .. dust_09 for an empty hole, filled in code -->
         <Grid x:Name="DustFrames" InputTransparent="True" />
 
-        <!-- The number sits on the closed lid's top face (art rows 31 to 43 of 52). -->
-        <Grid RowDefinitions="31*,12*,9*" InputTransparent="True">
+        <!-- The number sits on the closed lid's top face (art rows 37 to 49 of 58). -->
+        <Grid RowDefinitions="37*,12*,9*" InputTransparent="True">
             <Label x:Name="NumberLabel" Grid.Row="1" FontFamily="Display" TextColor="{StaticResource Text}"
                    HorizontalOptions="Center" VerticalOptions="Center" />
         </Grid>
