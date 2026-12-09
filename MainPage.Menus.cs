@@ -18,7 +18,40 @@ public partial class MainPage
         RoundsChoice.Setup(GameSettings.RoundOptions, GameSettings.Rounds, rounds => T.Format("RoundsOption", rounds));
         RoundsChoice.Selected += (_, rounds) => { GameSettings.Rounds = rounds!.Value; RefreshBest(); };
 
+        ModeChoice.Setup([(int)GameMode.Classic, (int)GameMode.Memory, (int)GameMode.TimeAttack], (int)GameSettings.GameMode,
+            mode => T[$"Mode_{(GameMode)mode}"]);
+        ModeChoice.Selected += (_, mode) => { GameSettings.GameMode = (GameMode)mode!.Value; RefreshBest(); };
+
         SoundSwitch.IsToggled = GameSettings.SoundOn;
+    }
+
+    void OnAchievementsClicked(object? sender, EventArgs e)
+    {
+        AchievementsCount.Text = T.Format("AchievementsCount", Achievements.UnlockedCount, Achievements.All.Length);
+        AchievementList.Clear();
+        foreach (var id in Achievements.All) AchievementList.Add(AchievementRow(id));
+        ShowCard(AchievementsCard);
+    }
+
+    /// <summary>A badge row: cup (or lock) icon, name and how to earn it. Locked ones are dimmed.</summary>
+    static Border AchievementRow(string id)
+    {
+        bool unlocked = Achievements.IsUnlocked(id);
+        var row = new Grid { ColumnDefinitions = [new(GridLength.Auto), new(GridLength.Star)], ColumnSpacing = 12 };
+        row.Add(unlocked
+            ? new Image { Source = "trophy_00.png", WidthRequest = 36, HeightRequest = 36 }
+            : new Label { Text = "?", FontFamily = "Display", FontSize = 22, WidthRequest = 36, HorizontalTextAlignment = TextAlignment.Center, VerticalOptions = LayoutOptions.Center, TextColor = Res("Muted") });
+        var text = new VerticalStackLayout { VerticalOptions = LayoutOptions.Center };
+        text.Add(new Label { Text = T[$"Ach_{id}"], FontFamily = "Display", FontSize = 15, TextColor = Res(unlocked ? "Text" : "Muted") });
+        text.Add(new Label { Text = T[$"AchDesc_{id}"], FontSize = 12, TextColor = Res("Muted") });
+        row.Add(text, 1);
+        return new Border
+        {
+            Style = (Style)Application.Current!.Resources["StatBox"],
+            BackgroundColor = Res(unlocked ? "AccentSoft" : "Bg"),
+            Padding = new Thickness(10, 6),
+            Content = row,
+        };
     }
 
     static string DifficultyLabel(int holes) => $"{T[holes switch { 4 => "Easy", 6 => "Medium", _ => "Hard" }]} · {holes}";

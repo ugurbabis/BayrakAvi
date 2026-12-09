@@ -117,6 +117,41 @@ public partial class HoleView : ContentView
             Flag.TranslateToAsync(0, 0, 600, Easing.SpringOut));
     }
 
+    /// <summary>Joker: opens an empty hole and greys it out; it is out of the round.</summary>
+    public async Task RemoveAsync()
+    {
+        await OpenAsync(false);
+        await this.FadeToAsync(0.4, 200);
+    }
+
+    /// <summary>Memory mode: opens the lid to show the flag for a moment, then closes it again.</summary>
+    public async Task PeekAsync(int showMs)
+    {
+        NumberLabel.Opacity = 0;
+        await PlayHoleFrames(OpenFirst, OpenLast, 30);
+        Flag.TranslationY = 50;
+        Flag.IsVisible = true;
+        await Task.WhenAll(Flag.FadeToAsync(1, 150), Flag.TranslateToAsync(0, 0, 400, Easing.CubicOut));
+        await Task.Delay(showMs);
+        await Task.WhenAll(Flag.FadeToAsync(0, 150), Flag.TranslateToAsync(0, 50, 200, Easing.CubicIn));
+        Flag.IsVisible = false;
+        for (int i = OpenLast; i >= OpenFirst; i--)   // the opening, backwards
+        {
+            ShowHoleFrame(i);
+            await Task.Delay(25);
+        }
+        ShowHoleFrame(0);
+        NumberLabel.Opacity = 1;
+    }
+
+    /// <summary>Memory mode: frames the hole and rattles its lid while its contents trade places.</summary>
+    public async Task MarkAsync()
+    {
+        Mark.Opacity = 1;
+        await WobbleAsync();
+        Mark.Opacity = 0;
+    }
+
     async Task PlayDust()
     {
         foreach (var frame in dustFrames)
@@ -131,8 +166,10 @@ public partial class HoleView : ContentView
     public void Reset()
     {
         ShowHoleFrame(0);
+        Opacity = 1;
         foreach (var frame in dustFrames) frame.Opacity = 0;
         NumberLabel.Opacity = 1;
+        Mark.Opacity = 0;
         Glow.Opacity = Flag.Opacity = EmptyMark.Opacity = 0;
         // Collapse them too: on Windows, views left at opacity 0 briefly showed up as stray pieces.
         Glow.IsVisible = Flag.IsVisible = EmptyMark.IsVisible = false;

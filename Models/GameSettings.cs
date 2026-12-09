@@ -38,6 +38,27 @@ public static class GameSettings
     /// <summary>Raised when the player picks another flag, so every FlagView can redraw.</summary>
     public static event EventHandler? FlagChanged;
 
-    /// <summary>Records are kept per mode, e.g. "4x1" = 4 holes, 1 round.</summary>
-    public static string Mode => $"{HoleCount}x{Rounds}";
+    public static GameMode GameMode
+    {
+        get => (GameMode)Preferences.Default.Get("game_mode", (int)GameMode.Classic);
+        set => Preferences.Default.Set("game_mode", (int)value);
+    }
+
+    /// <summary>Seconds a Time Attack game lasts.</summary>
+    public const int TimeAttackSeconds = 30;
+
+    /// <summary>
+    /// Records are kept per mode, e.g. "4x1" = classic, 4 holes, 1 round; "m4x1" = memory;
+    /// "t4" = time attack with 4 holes (rounds do not apply there).
+    /// </summary>
+    public static string Mode => GameMode switch
+    {
+        GameMode.Memory => $"m{HoleCount}x{Rounds}",
+        GameMode.TimeAttack => $"t{HoleCount}",
+        _ => $"{HoleCount}x{Rounds}",
+    };
 }
+
+/// <summary>Classic: as in the assignment. Memory: the flag is shown, then holes trade contents.
+/// Time Attack: as many flags as possible in 30 seconds.</summary>
+public enum GameMode { Classic, Memory, TimeAttack }

@@ -60,6 +60,16 @@
                                    HorizontalTextAlignment="End" VerticalOptions="Center" />
                         </Grid>
                         <c:ChoiceRow x:Name="GuessChips" />
+                        <!-- Jokers: once per player's game each -->
+                        <Grid x:Name="JokerRow" ColumnDefinitions="Auto,*,*" ColumnSpacing="6">
+                            <Label Text="{l:T Joker}" Style="{StaticResource Caption}" VerticalOptions="Center" Margin="0,0,4,0" />
+                            <Button x:Name="RemoveJokerButton" Grid.Column="1" Text="{l:T JokerRemove}" Style="{StaticResource Chip}"
+                                    WidthRequest="-1" FontSize="14" Clicked="OnRemoveJokerClicked" />
+                            <Button x:Name="HintJokerButton" Grid.Column="2" Text="{l:T JokerHint}" Style="{StaticResource Chip}"
+                                    WidthRequest="-1" FontSize="14" Clicked="OnHintJokerClicked" />
+                        </Grid>
+                        <Label x:Name="JokerInfo" Style="{StaticResource Caption}" CharacterSpacing="0" TextColor="{StaticResource Accent}"
+                               IsVisible="False" />
                     </VerticalStackLayout>
                 </Border>
             </Grid>
@@ -81,6 +91,7 @@
                     <Button Text="{l:T Play}" Style="{StaticResource PrimaryButton}" Clicked="OnPlayClicked" />
                     <Button Text="{l:T Rules}" Style="{StaticResource GhostButton}" Clicked="OnRulesClicked" />
                     <Button Text="{l:T Settings}" Style="{StaticResource GhostButton}" Clicked="OnSettingsClicked" />
+                    <Button Text="{l:T Achievements}" Style="{StaticResource GhostButton}" Clicked="OnAchievementsClicked" />
                     <Button Text="{l:T Developers}" Style="{StaticResource GhostButton}" Clicked="OnDevelopersClicked" />
                 </VerticalStackLayout>
             </Border>
@@ -93,6 +104,8 @@
                     <Label Text="{l:T RulesOpen}" />
                     <Label Text="{l:T RulesLast}" />
                     <Label Text="{l:T RulesRounds}" />
+                    <Label Text="{l:T RulesModes}" />
+                    <Label Text="{l:T RulesJokers}" />
                     <Label x:Name="RulesTableTitle" Style="{StaticResource Caption}" Margin="0,8,0,0" />
                     <FlexLayout x:Name="RulesTable" Wrap="Wrap" />
                     <Label Text="{l:T RulesKeys}" Style="{StaticResource Caption}" CharacterSpacing="0" />
@@ -107,6 +120,8 @@
                     <c:LanguagePicker HorizontalOptions="Start" />
                     <Label Text="{l:T FlagChoice}" Style="{StaticResource Caption}" Margin="0,8,0,0" />
                     <c:FlagPicker />
+                    <Label Text="{l:T GameModeTitle}" Style="{StaticResource Caption}" Margin="0,8,0,0" />
+                    <c:ChoiceRow x:Name="ModeChoice" />
                     <Label Text="{l:T Difficulty}" Style="{StaticResource Caption}" Margin="0,8,0,0" />
                     <c:ChoiceRow x:Name="DifficultyChoice" />
                     <Label Text="{l:T RoundCount}" Style="{StaticResource Caption}" Margin="0,8,0,0" />
@@ -132,6 +147,19 @@
                     <VerticalStackLayout x:Name="DeveloperList" Spacing="8" />
                     <Button Text="{l:T Back}" Style="{StaticResource PrimaryButton}" Clicked="OnBackToMenuClicked" Margin="0,12,0,0" />
                 </VerticalStackLayout>
+            </Border>
+
+            <Border x:Name="AchievementsCard" Style="{StaticResource CardBox}">
+                <Grid RowDefinitions="Auto,*,Auto" RowSpacing="12">
+                    <VerticalStackLayout>
+                        <Label Text="{l:T Achievements}" FontFamily="Display" FontSize="24" />
+                        <Label x:Name="AchievementsCount" Style="{StaticResource Caption}" CharacterSpacing="0" />
+                    </VerticalStackLayout>
+                    <ScrollView Grid.Row="1">
+                        <VerticalStackLayout x:Name="AchievementList" Spacing="8" />
+                    </ScrollView>
+                    <Button Grid.Row="2" Text="{l:T Back}" Style="{StaticResource PrimaryButton}" Clicked="OnBackToMenuClicked" />
+                </Grid>
             </Border>
 
             <Border x:Name="StartCard" Style="{StaticResource CardBox}" VerticalOptions="Center">
@@ -213,5 +241,16 @@
             </Grid>
         </Grid>
 
+        <!-- "Achievement unlocked" note, over everything -->
+        <Border x:Name="AchievementToast" Style="{StaticResource CardBox}" Padding="12,8" Margin="20,10,20,0"
+                VerticalOptions="Start" InputTransparent="True" Opacity="0">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                <Image Source="trophy_00.png" WidthRequest="40" HeightRequest="40" />
+                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                    <Label Text="{l:T AchievementUnlocked}" Style="{StaticResource Caption}" TextColor="{StaticResource Accent}" />
+                    <Label x:Name="AchievementToastName" FontFamily="Display" FontSize="17" />
+                </VerticalStackLayout>
+            </Grid>
+        </Border>
     </Grid>
 </ContentPage>

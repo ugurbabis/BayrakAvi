@@ -18,7 +18,12 @@ public partial class MainPage : ContentPage
 
     string player = "";
     bool busy;                                  // an animation is running: taps are ignored
+    bool timeUp;                                // Time Attack: the 30 seconds are over
+    bool removeJokerLeft, hintJokerLeft;        // each joker once per player's game
+    bool jokersUsedThisGame;
+    bool? hintOdd;                              // the hint joker's answer this round, shown under the jokers
     Border? cardBeforeResults;
+    Task toasts = Task.CompletedTask;           // achievement notes are shown one after another
 
     public MainPage()
     {
@@ -27,7 +32,7 @@ public partial class MainPage : ContentPage
 
         ticker = Dispatcher.CreateTimer();
         ticker.Interval = TimeSpan.FromMilliseconds(100);
-        ticker.Tick += (_, _) => TimeLabel.Text = $"{clock.Elapsed.TotalSeconds:0.0}";
+        ticker.Tick += (_, _) => OnTick();
 
         GuessChips.Selected += (_, hole) => { game.SetGuess(hole); RefreshStats(); };
         SetUpMenus();
@@ -51,8 +56,25 @@ public partial class MainPage : ContentPage
 
         roundScores.Clear();
         clock.Reset();
-        TimeLabel.Text = "0.0";
+        timeUp = false;
+        removeJokerLeft = hintJokerLeft = true;
+        jokersUsedThisGame = false;
+        TimeLabel.Text = IsTimeAttack ? $"{GameSettings.TimeAttackSeconds:0.0}" : "0.0";
         StartRound();
+    }
+
+    static bool IsTimeAttack => GameSettings.GameMode == GameMode.TimeAttack;
+
+    void OnTick()
+    {
+        if (!IsTimeAttack)
+        {
+            TimeLabel.Text = $"{clock.Elapsed.TotalSeconds:0.0}";
+            return;
+        }
+        double left = Math.Max(0, GameSettings.TimeAttackSeconds - clock.Elapsed.TotalSeconds);
+        TimeLabel.Text = $"{left:0.0}";
+        if (left <= 0 && !timeUp) _ = EndTimeAttackAsync();
     }
 
     async void StartRound()
@@ -60,9 +82,11 @@ public partial class MainPage : ContentPage
         game.NewRound(GameSettings.HoleCount);
         if (holes.Length != game.HoleCount) BuildBoard(game.HoleCount);
         foreach (var hole in holes) hole.Reset();
-        PlayerLabel.Text = GameSettings.Rounds > 1
-            ? $"{player} · {T.Format("RoundOf", roundScores.Count + 1, GameSettings.Rounds)}"
+        hintOdd = null;
+        PlayerLabel.Text = IsTimeAttack ? $"{player} · {T.Format("FlagsFound", roundScores.Count)}"
+            : GameSettings.Rounds > 1 ? $"{player} · {T.Format("RoundOf", roundScores.Count + 1, GameSettings.Rounds)}"
             : player;
+        GuessCard.IsVisible = !IsTimeAttack;   // no guess and no jokers against the clock
         RefreshStats();
         ShowCard(null);
 
@@ -71,12 +95,32 @@ public partial class MainPage : ContentPage
         // Let WinUI draw the board once before anything moves: animating in the same frame the
         // result card hides left stale pieces of that card and the lids on screen.
         await Task.Delay(250);
-        await Task.WhenAll(holes.Select(hole => hole.WobbleAsync()));
+        if (GameSettings.GameMode == GameMode.Memory) await ShowAndSwapAsync();
+        else await Task.WhenAll(holes.Select(hole => hole.WobbleAsync()));
         busy = false;
+        RefreshStats();
+        if (timeUp) return;   // Time Attack ended during the animation
 
         ticker.Start();
         if (CurrentCard() is null) clock.Start();   // not if the results list was opened meanwhile
-        await PulseAsync(GuessCard);                 // remind: guess now, before the first lid
+        if (!IsTimeAttack) await PulseAsync(GuessCard);   // remind: guess now, before the first lid
+    }
+
+    /// <summary>Memory mode: shows where the flag is, then pairs of holes trade contents.</summary>
+    async Task ShowAndSwapAsync()
+    {
+        GuessHint.Text = T["MemoryWatch"];
+        await holes[game.FlagHole - 1].PeekAsync(900);
+        int swaps = game.HoleCount switch { 4 => 3, 6 => 4, _ => 5 };
+        for (int i = 0; i < swaps; i++)
+        {
+            int a = Random.Shared.Next(1, game.HoleCount + 1), b;
+            do b = Random.Shared.Next(1, game.HoleCount + 1); while (b == a);
+            game.Swap(a, b);
+            Sfx.Play("shuffle");
+            await Task.WhenAll(holes[a - 1].MarkAsync(), holes[b - 1].MarkAsync());
+            await Task.Delay(150);
+        }
     }
 
     void OnHoleTapped(object? sender, EventArgs e) => _ = OpenHoleAsync((HoleView)sender!);
@@ -87,11 +131,16 @@ public partial class MainPage : ContentPage
 
         busy = true;
         bool found = game.Open(hole.Number);
-        if (found) clock.Stop();
+        if (found && !IsTimeAttack) clock.Stop();
         RefreshStats();
         Sfx.Play("open");
         await hole.OpenAsync(found);
 
+        if (found && IsTimeAttack)
+        {
+            await NextTimeAttackRoundAsync();
+            return;
+        }
         if (found)
         {
             await FinishRoundAsync();
@@ -116,6 +165,7 @@ public partial class MainPage : ContentPage
         roundScores.Add(game.Score);
         bool lastRound = roundScores.Count == GameSettings.Rounds;
         bool newRecord = false;
+        var earned = Achievements.AfterRound(game, GameSettings.GameMode, GameSettings.FlagCode);
 
         if (lastRound)
         {
@@ -123,10 +173,42 @@ public partial class MainPage : ContentPage
             results.Add(result);
             newRecord = BestScore.TrySave(GameSettings.Mode, result);
             RefreshBest();
+            earned.AddRange(Achievements.AfterGame(GameSettings.GameMode, GameSettings.Rounds, result.Score, newRecord, jokersUsedThisGame));
         }
 
         FillResultCard(lastRound, newRecord);
         await Task.Delay(1400);   // let the flag rise first
+        await ShowResultCardAsync(newRecord, earned);
+    }
+
+    /// <summary>Time Attack: a found flag scores and the next round starts at once.</summary>
+    async Task NextTimeAttackRoundAsync()
+    {
+        roundScores.Add(game.Score);
+        ShowToasts(Achievements.AfterRound(game, GameSettings.GameMode, GameSettings.FlagCode));
+        await Task.Delay(500);
+        busy = false;
+        if (!timeUp) StartRound();
+    }
+
+    async Task EndTimeAttackAsync()
+    {
+        timeUp = true;
+        StopClock();
+        TimeLabel.Text = "0.0";
+        var result = new PlayerResult(player, roundScores.Sum(), TimeSpan.FromSeconds(GameSettings.TimeAttackSeconds));
+        results.Add(result);
+        bool newRecord = BestScore.TrySave(GameSettings.Mode, result);
+        RefreshBest();
+        var earned = Achievements.AfterGame(GameMode.TimeAttack, 1, result.Score, newRecord, jokersUsed: false);
+
+        FillResultCard(lastRound: true, newRecord);
+        await Task.Delay(400);
+        await ShowResultCardAsync(newRecord, earned);
+    }
+
+    async Task ShowResultCardAsync(bool newRecord, List<string> earned)
+    {
         ShowCard(ResultCard);
         Sfx.Play(newRecord ? "record" : "found");
         var wave = ResultFlag.WaveAsync(newRecord ? 4 : 2);   // a record gets a longer flutter
@@ -135,11 +217,60 @@ public partial class MainPage : ContentPage
             ResultTrophy.Play();
             await PulseAsync(ResultBestBadge);
         }
+        ShowToasts(earned);
         await wave;
+    }
+
+    // ---------- Jokers ----------
+
+    async void OnRemoveJokerClicked(object? sender, EventArgs e)
+    {
+        if (busy || !clock.IsRunning || !removeJokerLeft || game.RemoveEmptyHole() is not int hole) return;
+        removeJokerLeft = false;
+        jokersUsedThisGame = true;
+        busy = true;
+        RefreshStats();
+        Sfx.Play("empty");
+        await holes[hole - 1].RemoveAsync();
+        busy = false;
+    }
+
+    void OnHintJokerClicked(object? sender, EventArgs e)
+    {
+        if (busy || !clock.IsRunning || !hintJokerLeft || game.IsOver) return;
+        hintOdd = game.HintFlagIsOdd();
+        hintJokerLeft = false;
+        jokersUsedThisGame = true;
+        RefreshStats();
+    }
+
+    // ---------- Achievements ----------
+
+    void ShowToasts(List<string> ids)
+    {
+        if (ids.Count > 0) toasts = ShowToastsAsync(toasts, ids);
+    }
+
+    async Task ShowToastsAsync(Task previous, List<string> ids)
+    {
+        await previous;
+        foreach (var id in ids)
+        {
+            AchievementToastName.Text = T[$"Ach_{id}"];
+            Sfx.Play("record");
+            await AchievementToast.FadeToAsync(1, 200);
+            await Task.Delay(1800);
+            await AchievementToast.FadeToAsync(0, 250);
+        }
     }
 
     void FillResultCard(bool lastRound, bool newRecord)
     {
+        if (IsTimeAttack)
+        {
+            FillTimeAttackCard(newRecord);
+            return;
+        }
         bool guessWrong = game.GuessPoints < 0;
         string guessText = game.GuessPoints switch
         {
@@ -165,9 +296,27 @@ public partial class MainPage : ContentPage
         ResultNextButton.Text = T[lastRound ? "NextPlayer" : "NextRound"];
     }
 
+    void FillTimeAttackCard(bool newRecord)
+    {
+        int total = roundScores.Sum();
+        ResultTitle.Text = T["TimeUp"];
+        ResultDetail.Text = T.Format("FlagsFound", roundScores.Count);
+        ResultScore.Text = total.ToString();
+        ResultScore.TextColor = Res("Accent");
+        ResultBadge.BackgroundColor = Res("Accent");
+        ResultBadgeIcon.Text = "✓";
+        RoundInfo.IsVisible = false;
+
+        var best = BestScore.Get(GameSettings.Mode);
+        ResultBestBadge.IsVisible = best is not null;
+        ResultTrophy.IsVisible = newRecord;
+        ResultBest.Text = newRecord ? T["NewRecord"] : $"{T["Record"]} {best?.Score} · {best?.Name}";
+        ResultNextButton.Text = T["NextPlayer"];
+    }
+
     void OnResultNextClicked(object? sender, EventArgs e)
     {
-        if (roundScores.Count < GameSettings.Rounds) StartRound();
+        if (!IsTimeAttack && roundScores.Count < GameSettings.Rounds) StartRound();
         else OnPlayClicked(sender, e);   // next player: back to the name card
     }
 
@@ -261,6 +410,11 @@ public partial class MainPage : ContentPage
         GuessChips.Select(game.Guess);
         GuessChips.Locked = !game.CanGuess;
         GuessHint.Text = T[game.CanGuess ? "GuessOpen" : game.Guess is null ? "GuessNone" : "GuessLocked"];
+
+        RemoveJokerButton.IsEnabled = removeJokerLeft && game.CanRemoveEmpty;
+        HintJokerButton.IsEnabled = hintJokerLeft && !game.IsOver;
+        JokerInfo.IsVisible = hintOdd is not null;
+        JokerInfo.Text = hintOdd is bool odd ? T[odd ? "HintOdd" : "HintEven"] : "";
     }
 
     void RefreshBest()
@@ -276,7 +430,7 @@ public partial class MainPage : ContentPage
         ticker.Stop();
     }
 
-    Border[] Cards => [MenuCard, RulesCard, SettingsCard, DevelopersCard, StartCard, ResultCard, ResultsCard];
+    Border[] Cards => [MenuCard, RulesCard, SettingsCard, DevelopersCard, AchievementsCard, StartCard, ResultCard, ResultsCard];
 
     Border? CurrentCard() => Cards.FirstOrDefault(c => c.IsVisible);
 
