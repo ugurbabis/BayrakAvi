@@ -1,0 +1,201 @@
+<ContentPage x:Class="BayrakAvi.MainPage"
+             xmlns:c="clr-namespace:BayrakAvi.Controls"
+             xmlns:m="clr-namespace:BayrakAvi.Models"
+             xmlns:l="clr-namespace:BayrakAvi.Localization"
+             BackgroundColor="{StaticResource Bg}">
+
+    <Grid>
+        <!-- Row 0: game area with cards on top of it. Row 1: Reset / Results, always reachable. -->
+        <Grid RowDefinitions="*,Auto" Padding="20,24,20,20" RowSpacing="16">
+
+            <!-- ===== GAME ===== -->
+            <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="18">
+
+                <Grid ColumnDefinitions="*,Auto">
+                    <VerticalStackLayout>
+                        <Label Text="{l:T AppCaption}" Style="{StaticResource Caption}" />
+                        <Label x:Name="PlayerLabel" Text="-" FontFamily="Display" FontSize="22" />
+                    </VerticalStackLayout>
+                    <Border Grid.Column="1" VerticalOptions="Center" Padding="12,6" StrokeShape="RoundRectangle 12"
+                            BackgroundColor="{StaticResource AccentSoft}" Stroke="{StaticResource Accent}">
+                        <Label x:Name="BestLabel" FontSize="12" FontFamily="OpenSansSemibold" TextColor="{StaticResource Accent}" />
+                    </Border>
+                </Grid>
+
+                <Grid Grid.Row="1" ColumnDefinitions="*,*,*" ColumnSpacing="10">
+                    <Border Style="{StaticResource StatBox}">
+                        <VerticalStackLayout>
+                            <Label Text="{l:T Points}" Style="{StaticResource Caption}" HorizontalOptions="Center" />
+                            <Label x:Name="PointsLabel" HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Column="1" Style="{StaticResource StatBox}">
+                        <VerticalStackLayout>
+                            <Label Text="{l:T Tries}" Style="{StaticResource Caption}" HorizontalOptions="Center" />
+                            <Label x:Name="TriesLabel" Style="{StaticResource StatValue}" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Column="2" Style="{StaticResource StatBox}">
+                        <VerticalStackLayout>
+                            <Label Text="{l:T Time}" Style="{StaticResource Caption}" HorizontalOptions="Center" />
+                            <Label x:Name="TimeLabel" Text="0.0" Style="{StaticResource StatValue}" />
+                        </VerticalStackLayout>
+                    </Border>
+                </Grid>
+
+                <!-- Holes are created in code: 2x2, 3x2 or 3x3 depending on difficulty -->
+                <Grid x:Name="HolesGrid" Grid.Row="2" VerticalOptions="Center" RowSpacing="6" ColumnSpacing="8" />
+
+                <Border x:Name="GuessCard" Grid.Row="3" Style="{StaticResource CardBox}" Padding="16,12">
+                    <VerticalStackLayout Spacing="10">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                            <Label Text="{l:T Guess}" FontFamily="Display" />
+                            <Label x:Name="GuessHint" Grid.Column="1" Style="{StaticResource Caption}" CharacterSpacing="0"
+                                   HorizontalTextAlignment="End" VerticalOptions="Center" />
+                        </Grid>
+                        <c:ChoiceRow x:Name="GuessChips" />
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+
+            <!-- ===== CARDS (only one visible at a time) ===== -->
+            <Grid x:Name="Dim" BackgroundColor="{StaticResource Overlay}" Margin="-20,-24,-20,0" />
+
+            <!-- Main menu: first screen when the app opens -->
+            <Border x:Name="MenuCard" Style="{StaticResource CardBox}" VerticalOptions="Center" Padding="24,28">
+                <VerticalStackLayout Spacing="12">
+                    <c:FlagView HorizontalOptions="Center" Scale="1.2" Margin="0,6,0,10" />
+                    <Label Text="{l:T AppName}" Style="{StaticResource Title}" FontSize="32" />
+                    <Label Text="{l:T Tagline}" Style="{StaticResource MutedText}" Margin="0,0,0,10" />
+                    <Button Text="{l:T Play}" Style="{StaticResource PrimaryButton}" Clicked="OnPlayClicked" />
+                    <Button Text="{l:T Rules}" Style="{StaticResource GhostButton}" Clicked="OnRulesClicked" />
+                    <Button Text="{l:T Settings}" Style="{StaticResource GhostButton}" Clicked="OnSettingsClicked" />
+                    <Button Text="{l:T Developers}" Style="{StaticResource GhostButton}" Clicked="OnDevelopersClicked" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border x:Name="RulesCard" Style="{StaticResource CardBox}" VerticalOptions="Center">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="{l:T Rules}" FontFamily="Display" FontSize="24" />
+                    <Label Text="{l:T RulesHide}" />
+                    <Label Text="{l:T RulesGuess}" />
+                    <Label Text="{l:T RulesOpen}" />
+                    <Label Text="{l:T RulesLast}" />
+                    <Label Text="{l:T RulesRounds}" />
+                    <Label x:Name="RulesTableTitle" Style="{StaticResource Caption}" Margin="0,8,0,0" />
+                    <FlexLayout x:Name="RulesTable" Wrap="Wrap" />
+                    <Label Text="{l:T RulesKeys}" Style="{StaticResource Caption}" CharacterSpacing="0" />
+                    <Button Text="{l:T Back}" Style="{StaticResource PrimaryButton}" Clicked="OnBackToMenuClicked" Margin="0,6,0,0" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border x:Name="SettingsCard" Style="{StaticResource CardBox}" VerticalOptions="Center">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="{l:T Settings}" FontFamily="Display" FontSize="24" />
+                    <Label Text="{l:T Language}" Style="{StaticResource Caption}" Margin="0,6,0,0" />
+                    <c:LanguagePicker HorizontalOptions="Start" />
+                    <Label Text="{l:T Difficulty}" Style="{StaticResource Caption}" Margin="0,8,0,0" />
+                    <c:ChoiceRow x:Name="DifficultyChoice" />
+                    <Label Text="{l:T RoundCount}" Style="{StaticResource Caption}" Margin="0,8,0,0" />
+                    <c:ChoiceRow x:Name="RoundsChoice" />
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
+                        <Label Text="{l:T Sound}" VerticalOptions="Center" />
+                        <Switch x:Name="SoundSwitch" Grid.Column="1" OnColor="{StaticResource Accent}" Toggled="OnSoundToggled" />
+                    </Grid>
+                    <Label Text="{l:T Record}" Style="{StaticResource Caption}" Margin="0,8,0,0" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <Label x:Name="SettingsBestLabel" VerticalOptions="Center" />
+                        <Button Grid.Column="1" Text="{l:T ResetRecord}" Style="{StaticResource GhostButton}" Padding="16,0"
+                                Clicked="OnResetRecordClicked" />
+                    </Grid>
+                    <Button Text="{l:T Back}" Style="{StaticResource PrimaryButton}" Clicked="OnBackToMenuClicked" Margin="0,10,0,0" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border x:Name="DevelopersCard" Style="{StaticResource CardBox}" VerticalOptions="Center">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="{l:T Developers}" FontFamily="Display" FontSize="24" />
+                    <Label Text="{l:T Course}" Style="{StaticResource Caption}" CharacterSpacing="0" Margin="0,0,0,8" />
+                    <VerticalStackLayout x:Name="DeveloperList" Spacing="8" />
+                    <Button Text="{l:T Back}" Style="{StaticResource PrimaryButton}" Clicked="OnBackToMenuClicked" Margin="0,12,0,0" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border x:Name="StartCard" Style="{StaticResource CardBox}" VerticalOptions="Center">
+                <VerticalStackLayout Spacing="14">
+                    <c:FlagView HorizontalOptions="Center" />
+                    <Label Text="{l:T Ready}" Style="{StaticResource Title}" />
+                    <Label Text="{l:T Intro}" Style="{StaticResource MutedText}" />
+                    <Label Text="{l:T Player}" Style="{StaticResource Caption}" Margin="0,8,0,0" />
+                    <Entry x:Name="NameEntry" Placeholder="{l:T NamePlaceholder}" MaxLength="16" Completed="OnStartClicked" />
+                    <Label x:Name="NameError" Text="{l:T NameError}" TextColor="{StaticResource Orange}" IsVisible="False" />
+                    <Button Text="{l:T Start}" Style="{StaticResource PrimaryButton}" Clicked="OnStartClicked" />
+                    <Button Text="{l:T Back}" Style="{StaticResource GhostButton}" Clicked="OnBackToMenuClicked" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border x:Name="ResultCard" Style="{StaticResource CardBox}" VerticalOptions="Center">
+                <VerticalStackLayout Spacing="10">
+                    <Grid HorizontalOptions="Center">
+                        <c:FlagView x:Name="ResultFlag" />
+                        <Border x:Name="ResultBadge" WidthRequest="34" HeightRequest="34" StrokeShape="RoundRectangle 17"
+                                StrokeThickness="0" HorizontalOptions="End" VerticalOptions="End" Margin="0,0,-6,6">
+                            <Label x:Name="ResultBadgeIcon" TextColor="{StaticResource OnAccent}" FontFamily="OpenSansSemibold"
+                                   HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Border>
+                    </Grid>
+                    <Label x:Name="ResultTitle" Style="{StaticResource Title}" />
+                    <Label x:Name="ResultDetail" Style="{StaticResource MutedText}" />
+                    <Label x:Name="ResultScore" FontFamily="Display" FontSize="48" HorizontalOptions="Center" />
+                    <Label x:Name="RoundInfo" Style="{StaticResource MutedText}" />
+                    <Border x:Name="ResultBestBadge" Padding="12,4" StrokeShape="RoundRectangle 10" StrokeThickness="0"
+                            HorizontalOptions="Center" BackgroundColor="{StaticResource Accent}">
+                        <Label x:Name="ResultBest" TextColor="{StaticResource OnAccent}" FontSize="12" FontFamily="OpenSansSemibold" />
+                    </Border>
+                    <Button x:Name="ResultNextButton" Style="{StaticResource PrimaryButton}" Clicked="OnResultNextClicked" Margin="0,10,0,0" />
+                    <Button Text="{l:T MainMenu}" Style="{StaticResource GhostButton}" Clicked="OnBackToMenuClicked" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border x:Name="ResultsCard" Style="{StaticResource CardBox}">
+                <Grid RowDefinitions="Auto,*,Auto" RowSpacing="14">
+                    <VerticalStackLayout>
+                        <Label Text="{l:T Results}" FontFamily="Display" FontSize="24" />
+                        <Label Text="{l:T ResultsSince}" Style="{StaticResource Caption}" CharacterSpacing="0" />
+                    </VerticalStackLayout>
+
+                    <CollectionView x:Name="ResultsList" Grid.Row="1">
+                        <CollectionView.EmptyView>
+                            <Label Text="{l:T NoResults}" Style="{StaticResource MutedText}" Margin="0,40" />
+                        </CollectionView.EmptyView>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="m:ResultRow">
+                                <Border Style="{StaticResource StatBox}" BackgroundColor="{StaticResource Bg}" Padding="14,10" Margin="0,0,0,8">
+                                    <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="10">
+                                        <Border StrokeShape="Ellipse" StrokeThickness="0" BackgroundColor="{Binding Medal}" WidthRequest="10" HeightRequest="10" />
+                                        <Label Grid.Column="1" Text="{Binding Rank}" TextColor="{StaticResource Muted}" VerticalOptions="Center" />
+                                        <VerticalStackLayout Grid.Column="2">
+                                            <Label Text="{Binding Name}" FontFamily="Display" LineBreakMode="TailTruncation" />
+                                            <Label Text="{Binding Detail}" Style="{StaticResource Caption}" CharacterSpacing="0" />
+                                        </VerticalStackLayout>
+                                        <Label Grid.Column="3" Text="{Binding Score}" FontFamily="Display" FontSize="18"
+                                               VerticalOptions="Center" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+
+                    <Button Grid.Row="2" Text="{l:T Close}" Style="{StaticResource GhostButton}" Clicked="OnCloseResultsClicked" />
+                </Grid>
+            </Border>
+
+            <!-- ===== ALWAYS-ON ACTIONS ===== -->
+            <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="12">
+                <Button Text="{l:T Reset}" Style="{StaticResource GhostButton}" Clicked="OnResetClicked" />
+                <Button Grid.Column="1" Text="{l:T Results}" Style="{StaticResource GhostButton}" Clicked="OnResultsClicked" />
+            </Grid>
+        </Grid>
+
+    </Grid>
+</ContentPage>

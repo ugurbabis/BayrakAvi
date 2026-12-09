@@ -1,0 +1,309 @@
+using System.Diagnostics;
+using BayrakAvi.Controls;
+using BayrakAvi.Localization;
+using BayrakAvi.Models;
+using BayrakAvi.Services;
+
+namespace BayrakAvi;
+
+// Game flow: board, rounds, results. Menu, settings, rules and developers are in MainPage.Menus.cs.
+public partial class MainPage : ContentPage
+{
+    readonly GameEngine game = new();
+    readonly List<PlayerResult> results = [];   // every game since the last "Reset"
+    readonly List<int> roundScores = [];        // the current player's rounds
+    readonly Stopwatch clock = new();           // the current player's total time
+    readonly IDispatcherTimer ticker;
+    HoleView[] holes = [];
+
+    string player = "";
+    bool busy;                                  // an animation is running: taps are ignored
+    Border? cardBeforeResults;
+
+    public MainPage()
+    {
+        InitializeComponent();
+
+        ticker = Dispatcher.CreateTimer();
+        ticker.Interval = TimeSpan.FromMilliseconds(100);
+        ticker.Tick += (_, _) => TimeLabel.Text = $"{clock.Elapsed.TotalSeconds:0.0}";
+
+        GuessChips.Selected += (_, hole) => { game.SetGuess(hole); RefreshStats(); };
+        SetUpMenus();
+        BuildBoard(GameSettings.HoleCount);
+
+        Loc.Instance.PropertyChanged += (_, _) => OnLanguageChanged();
+        HandlerChanged += (_, _) => AttachKeyboard();
+        OnLanguageChanged();
+        ShowCard(MenuCard);
+    }
+
+    partial void AttachKeyboard();   // Windows only: Platforms/Windows/MainPage.Windows.cs
+
+    // ---------- A player's game ----------
+
+    void OnStartClicked(object? sender, EventArgs e)
+    {
+        player = NameEntry.Text?.Trim() ?? "";
+        NameError.IsVisible = player.Length == 0;
+        if (player.Length == 0) return;
+
+        roundScores.Clear();
+        clock.Reset();
+        TimeLabel.Text = "0.0";
+        StartRound();
+    }
+
+    async void StartRound()
+    {
+        game.NewRound(GameSettings.HoleCount);
+        if (holes.Length != game.HoleCount) BuildBoard(game.HoleCount);
+        foreach (var hole in holes) hole.Reset();
+        PlayerLabel.Text = GameSettings.Rounds > 1
+            ? $"{player} · {T.Format("RoundOf", roundScores.Count + 1, GameSettings.Rounds)}"
+            : player;
+        RefreshStats();
+        ShowCard(null);
+
+        busy = true;
+        Sfx.Play("shuffle");
+        // Let WinUI draw the board once before anything moves: animating in the same frame the
+        // result card hides left stale pieces of that card and the lids on screen.
+        await Task.Delay(250);
+        await Task.WhenAll(holes.Select(hole => hole.WobbleAsync()));
+        busy = false;
+
+        ticker.Start();
+        if (CurrentCard() is null) clock.Start();   // not if the results list was opened meanwhile
+        await PulseAsync(GuessCard);                 // remind: guess now, before the first lid
+    }
+
+    void OnHoleTapped(object? sender, EventArgs e) => _ = OpenHoleAsync((HoleView)sender!);
+
+    async Task OpenHoleAsync(HoleView hole)
+    {
+        if (busy || !clock.IsRunning || !game.CanOpen(hole.Number)) return;
+
+        busy = true;
+        bool found = game.Open(hole.Number);
+        if (found) clock.Stop();
+        RefreshStats();
+        Sfx.Play("open");
+        await hole.OpenAsync(found);
+
+        if (found)
+        {
+            await FinishRoundAsync();
+        }
+        else
+        {
+            Sfx.Play("empty");
+            if (game.OnlyClosedHole is int last)   // one lid left: the flag must be there, open it for the player
+            {
+                await Task.Delay(350);
+                busy = false;
+                await OpenHoleAsync(holes[last - 1]);
+                return;
+            }
+        }
+        busy = false;
+    }
+
+    async Task FinishRoundAsync()
+    {
+        ticker.Stop();
+        roundScores.Add(game.Score);
+        bool lastRound = roundScores.Count == GameSettings.Rounds;
+        bool newRecord = false;
+
+        if (lastRound)
+        {
+            var result = new PlayerResult(player, roundScores.Sum(), clock.Elapsed);
+            results.Add(result);
+            newRecord = BestScore.TrySave(GameSettings.Mode, result);
+            RefreshBest();
+        }
+
+        FillResultCard(lastRound, newRecord);
+        await Task.Delay(1400);   // let the flag rise first
+        ShowCard(ResultCard);
+        Sfx.Play(newRecord ? "record" : "found");
+        var wave = ResultFlag.WaveAsync(newRecord ? 4 : 2);   // a record gets a longer flutter
+        if (newRecord) await PulseAsync(ResultBestBadge);
+        await wave;
+    }
+
+    void FillResultCard(bool lastRound, bool newRecord)
+    {
+        bool guessWrong = game.GuessPoints < 0;
+        string guessText = game.GuessPoints switch
+        {
+            > 0 => T.Format("GuessRight", GameEngine.GuessBonus),
+            < 0 => T.Format("GuessWrong", GameEngine.GuessBonus),
+            _ => T["NoGuess"],
+        };
+
+        ResultTitle.Text = T[guessWrong ? "WrongGuessTitle" : "Found"];
+        ResultDetail.Text = $"{T.Format("FoundOnTry", game.TriesUsed, game.BasePoints)} · {guessText}";
+        ResultScore.Text = game.Score > 0 ? $"+{game.Score}" : game.Score.ToString();
+        ResultScore.TextColor = Res(game.Score > 0 ? "Accent" : "Orange");
+        ResultBadge.BackgroundColor = Res(guessWrong ? "Orange" : "Accent");
+        ResultBadgeIcon.Text = guessWrong ? "✕" : "✓";
+
+        RoundInfo.IsVisible = GameSettings.Rounds > 1;
+        RoundInfo.Text = $"{T.Format("RoundOf", roundScores.Count, GameSettings.Rounds)} · {T.Format("Total", roundScores.Sum())}";
+
+        var best = BestScore.Get(GameSettings.Mode);
+        ResultBestBadge.IsVisible = lastRound && best is not null;
+        ResultBest.Text = newRecord ? T["NewRecord"] : $"{T["Record"]} {best?.Score} · {best?.Name}";
+        ResultNextButton.Text = T[lastRound ? "NextPlayer" : "NextRound"];
+    }
+
+    void OnResultNextClicked(object? sender, EventArgs e)
+    {
+        if (roundScores.Count < GameSettings.Rounds) StartRound();
+        else OnPlayClicked(sender, e);   // next player: back to the name card
+    }
+
+    // ---------- Reset / Results ----------
+
+    async void OnResetClicked(object? sender, EventArgs e)
+    {
+        if (!await DisplayAlertAsync(T["Reset"], T["ResetQuestion"], T["Reset"], T["Cancel"]))
+            return;
+
+        results.Clear();
+        StopClock();
+        ShowCard(MenuCard);
+    }
+
+    void OnResultsClicked(object? sender, EventArgs e)
+    {
+        if (ResultsCard.IsVisible) return;
+        cardBeforeResults = CurrentCard();
+        clock.Stop();   // pause the round while the list is open
+        ResultsList.ItemsSource = ResultRow.From(results);
+        ShowCard(ResultsCard);
+    }
+
+    void OnCloseResultsClicked(object? sender, EventArgs e)
+    {
+        ShowCard(cardBeforeResults);
+        if (cardBeforeResults is null && ticker.IsRunning) clock.Start();   // resume a paused round
+    }
+
+    // ---------- Keyboard (called from the Windows key handler) ----------
+
+    /// <summary>Opens hole n while a round is being played. Returns false if the key does not apply now.</summary>
+    bool TryOpenHole(int n)
+    {
+        if (CurrentCard() is not null || n > holes.Length) return false;
+        _ = OpenHoleAsync(holes[n - 1]);
+        return true;
+    }
+
+    /// <summary>Escape: closes the results list, or goes back to the menu from another card.</summary>
+    bool GoBack()
+    {
+        var card = CurrentCard();
+        if (card == ResultsCard) OnCloseResultsClicked(null, EventArgs.Empty);
+        else if (card is not null && card != MenuCard) OnBackToMenuClicked(null, EventArgs.Empty);
+        else return false;
+        return true;
+    }
+
+    // ---------- Board and labels ----------
+
+    /// <summary>Creates the holes (2x2, 3x2 or 3x3) and the matching guess chips.</summary>
+    void BuildBoard(int count)
+    {
+        int columns = count == 4 ? 2 : 3;
+        int rows = (count + columns - 1) / columns;
+        double diameter = count switch { 4 => 132, 6 => 112, _ => 96 };
+
+        HolesGrid.Clear();
+        HolesGrid.ColumnDefinitions.Clear();
+        HolesGrid.RowDefinitions.Clear();
+        for (int c = 0; c < columns; c++) HolesGrid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
+        for (int r = 0; r < rows; r++) HolesGrid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+
+        holes = Enumerable.Range(1, count).Select(n => new HoleView { Number = n, Diameter = diameter }).ToArray();
+        foreach (var hole in holes)
+        {
+            hole.Tapped += OnHoleTapped;
+            HolesGrid.Add(hole, (hole.Number - 1) % columns, (hole.Number - 1) / columns);
+        }
+
+        GuessChips.Setup(Enumerable.Range(1, count).ToArray(), null, n => n.ToString(), allowDeselect: true);
+    }
+
+    void RefreshStats()
+    {
+        // PRIZE: what opening a lid now would bring; "±50" reminds that a guess is riding on it.
+        int points = game.IsOver ? game.Score : game.NextTryPoints;
+        bool guessPending = game.Guess is not null && !game.IsOver;
+        PointsLabel.FormattedText = new FormattedString
+        {
+            Spans =
+            {
+                new Span { Text = points.ToString(), FontFamily = "Display", FontSize = 22, TextColor = Res("Text") },
+                new Span { Text = guessPending ? $" ±{GameEngine.GuessBonus}" : "", FontSize = 12, TextColor = Res("Muted") },
+            },
+        };
+        TriesLabel.Text = $"{game.TriesUsed}/{game.HoleCount}";
+
+        GuessChips.Select(game.Guess);
+        GuessChips.Locked = !game.CanGuess;
+        GuessHint.Text = T[game.CanGuess ? "GuessOpen" : game.Guess is null ? "GuessNone" : "GuessLocked"];
+    }
+
+    void RefreshBest()
+    {
+        var best = BestScore.Get(GameSettings.Mode);
+        BestLabel.Text = $"{T["Record"]} {best?.Score.ToString() ?? "—"}";
+        SettingsBestLabel.Text = best is null ? T["NoRecord"] : $"{best.Score} · {best.Name}";
+    }
+
+    void StopClock()
+    {
+        clock.Stop();
+        ticker.Stop();
+    }
+
+    Border[] Cards => [MenuCard, RulesCard, SettingsCard, DevelopersCard, StartCard, ResultCard, ResultsCard];
+
+    Border? CurrentCard() => Cards.FirstOrDefault(c => c.IsVisible);
+
+    /// <summary>Shows one card over the game, or none (null) to play.</summary>
+    void ShowCard(Border? card)
+    {
+        if (card != ResultCard) ResultFlag.StopWave();   // stop drawing the flag before its card hides
+        foreach (var c in Cards)
+            c.IsVisible = c == card;
+        Dim.Opacity = card is null ? 0 : 1;   // opacity, not IsVisible: collapsing it left stale pieces on Windows
+        Dim.InputTransparent = card is null;
+        if (card == StartCard) NameEntry.Focus();
+    }
+
+    static async Task PulseAsync(VisualElement element)
+    {
+        for (int i = 0; i < 2; i++)
+        {
+            await element.ScaleToAsync(1.04, 140, Easing.CubicOut);
+            await element.ScaleToAsync(1, 140, Easing.CubicIn);
+        }
+    }
+
+    // Texts written from code (not bound in XAML) are refreshed here.
+    void OnLanguageChanged()
+    {
+        RefreshStats();
+        RefreshBest();
+        RefreshRules();
+        if (Window is not null) Window.Title = T["AppName"];
+    }
+
+    static Loc T => Loc.Instance;
+
+    static Color Res(string key) => (Color)Application.Current!.Resources[key];
+}

@@ -1,0 +1,51 @@
+<!-- One hiding spot: a sunken hole with a lid. Sizes are set from Diameter in code. -->
+<ContentView x:Class="BayrakAvi.Controls.HoleView"
+             xmlns:c="clr-namespace:BayrakAvi.Controls">
+    <ContentView.GestureRecognizers>
+        <TapGestureRecognizer Tapped="OnTapped" />
+    </ContentView.GestureRecognizers>
+
+    <Grid RowDefinitions="Auto,Auto" RowSpacing="-16" HorizontalOptions="Center">
+        <Grid x:Name="Area">
+            <!-- Rim and hole. Borders, not Ellipse shapes: on Windows MAUI shapes are Win2D canvases,
+                 which left stale pieces on screen while the holes moved. -->
+            <Border x:Name="Rim" StrokeShape="Ellipse" StrokeThickness="0" Background="{StaticResource CardBorder}" VerticalOptions="End" />
+            <Border x:Name="Pit" StrokeShape="Ellipse" StrokeThickness="0" VerticalOptions="End">
+                <Border.Background>
+                    <RadialGradientBrush Center="0.5,0.35" Radius="0.6">
+                        <GradientStop Color="{StaticResource Pit}" Offset="0" />
+                        <GradientStop Color="{StaticResource PitEdge}" Offset="1" />
+                    </RadialGradientBrush>
+                </Border.Background>
+            </Border>
+
+            <!-- Contents, shown after opening -->
+            <Border x:Name="Glow" StrokeShape="Ellipse" StrokeThickness="0" Background="{StaticResource Accent}" Opacity="0" IsVisible="False" VerticalOptions="End" />
+            <Label x:Name="EmptyMark" Text="✕" TextColor="{StaticResource Muted}" Opacity="0" IsVisible="False"
+                   HorizontalOptions="Center" VerticalOptions="End" />
+            <c:FlagView x:Name="Flag" Opacity="0" IsVisible="False" HorizontalOptions="Center" VerticalOptions="End" AnchorY="1" />
+
+            <!-- Lid -->
+            <Grid x:Name="Lid" VerticalOptions="End">
+                <Border StrokeShape="Ellipse" Stroke="{StaticResource LidEdge}" StrokeThickness="2">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="{StaticResource Lid}" Offset="0" />
+                            <GradientStop Color="{StaticResource LidDark}" Offset="1" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                </Border>
+                <Border x:Name="LidRing" StrokeShape="Ellipse" Stroke="{StaticResource LidDark}" StrokeThickness="2"
+                        HorizontalOptions="Center" VerticalOptions="Center" />
+                <Border x:Name="LidHandle" StrokeShape="RoundRectangle 4" StrokeThickness="0" Background="{StaticResource LidEdge}"
+                        HeightRequest="8" HorizontalOptions="Center" VerticalOptions="Center" />
+            </Grid>
+        </Grid>
+
+        <Border x:Name="Badge" Grid.Row="1" WidthRequest="34" HeightRequest="34" StrokeShape="RoundRectangle 17"
+                BackgroundColor="{StaticResource Card}" Stroke="{StaticResource CardBorder}">
+            <Label x:Name="NumberLabel" FontFamily="Display"
+                   HorizontalOptions="Center" VerticalOptions="Center" />
+        </Border>
+    </Grid>
+</ContentView>
