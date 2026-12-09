@@ -24,6 +24,20 @@ public static class GameSettings
         set => Preferences.Default.Set("sound_on", value);
     }
 
+    /// <summary>The flag hidden in the holes, a <see cref="FlagDesign"/> code. Turkey by default.</summary>
+    public static string FlagCode
+    {
+        get => Preferences.Default.Get("flag", FlagDesign.All[0].Code);
+        set
+        {
+            Preferences.Default.Set("flag", value);
+            FlagChanged?.Invoke(null, EventArgs.Empty);
+        }
+    }
+
+    /// <summary>Raised when the player picks another flag, so every FlagView can redraw.</summary>
+    public static event EventHandler? FlagChanged;
+
     /// <summary>Records are kept per mode, e.g. "4x1" = 4 holes, 1 round.</summary>
     public static string Mode => $"{HoleCount}x{Rounds}";
 }

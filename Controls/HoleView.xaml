@@ -1,5 +1,5 @@
-<!-- One hiding spot: a stone hole with an iron lid, drawn as pixel art (Tools/make_pixel_art.py).
-     Sizes are set from Diameter in code. -->
+<!-- One hiding spot: an iron lid on a stone hole, rendered in Blender (Tools/render_sprites.py) as pixel-art
+     frames. The frames are stacked and shown one at a time. Sizes are set from Diameter in code. -->
 <ContentView
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
@@ -10,7 +10,8 @@
     </ContentView.GestureRecognizers>
 
     <Grid x:Name="Area" HorizontalOptions="Center">
-        <Image x:Name="PitImage" Source="pixel_pit.png" Aspect="Fill" VerticalOptions="End" />
+        <!-- hole_00 .. hole_18, filled in code -->
+        <Grid x:Name="HoleFrames" />
 
         <!-- Contents, shown after opening. Borders, not Ellipse shapes: on Windows MAUI shapes are
              Win2D canvases, which left stale pieces on screen while things moved. -->
@@ -20,9 +21,11 @@
                HorizontalOptions="Center" VerticalOptions="End" />
         <c:FlagView x:Name="Flag" Opacity="0" IsVisible="False" HorizontalOptions="Center" VerticalOptions="End" AnchorY="1" />
 
-        <!-- Lid. The rows put the number on the middle of the lid's top face (art rows 6 to 25 of 34). -->
-        <Grid x:Name="Lid" RowDefinitions="6*,19*,9*" VerticalOptions="End">
-            <Image Grid.RowSpan="3" Source="pixel_lid.png" Aspect="Fill" />
+        <!-- dust_00 .. dust_09 for an empty hole, filled in code -->
+        <Grid x:Name="DustFrames" InputTransparent="True" />
+
+        <!-- The number sits on the closed lid's top face (art rows 31 to 43 of 52). -->
+        <Grid RowDefinitions="31*,12*,9*" InputTransparent="True">
             <Label x:Name="NumberLabel" Grid.Row="1" FontFamily="Display" TextColor="{StaticResource Text}"
                    HorizontalOptions="Center" VerticalOptions="Center" />
         </Grid>

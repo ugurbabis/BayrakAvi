@@ -1,9 +1,20 @@
 namespace BayrakAvi.Controls;
 
+/// <summary>
+/// One hiding spot. The lid is a stack of Blender-rendered pixel-art frames (Tools/render_sprites.py):
+/// frame 0 is the closed lid, 1-6 a rattle, 7-18 the lid swinging open. Only one frame is visible at a time.
+/// Animating by switching frames, not by moving views, also avoids the stale pieces Windows left on screen
+/// when whole holes were moved.
+/// </summary>
 public partial class HoleView : ContentView
 {
     const double DesignDiameter = 132;   // the hole was laid out at this size; other sizes scale from it
-    const double ArtWidth = 44, ArtHeight = 34;
+    const double ArtWidth = 44, ArtHeight = 52;
+    const int RattleFirst = 1, RattleLast = 6, OpenFirst = 7, OpenLast = 18, DustCount = 10;
+
+    readonly List<Image> holeFrames = [];
+    readonly List<Image> dustFrames = [];
+    int shownHoleFrame;
 
     public static readonly BindableProperty NumberProperty = BindableProperty.Create(
         nameof(Number), typeof(int), typeof(HoleView), 0,
@@ -30,7 +41,16 @@ public partial class HoleView : ContentView
     public HoleView()
     {
         InitializeComponent();
+        for (int i = 0; i <= OpenLast; i++) holeFrames.Add(AddFrame(HoleFrames, $"hole_{i:00}.png", visible: i == 0));
+        for (int i = 0; i < DustCount; i++) dustFrames.Add(AddFrame(DustFrames, $"dust_{i:00}.png", visible: false));
         ApplySize();
+    }
+
+    static Image AddFrame(Grid stack, string file, bool visible)
+    {
+        var image = new Image { Source = file, Aspect = Aspect.Fill, Opacity = visible ? 1 : 0 };
+        stack.Add(image);
+        return image;
     }
 
     void OnTapped(object? sender, TappedEventArgs e) => Tapped?.Invoke(this, EventArgs.Empty);
@@ -38,49 +58,54 @@ public partial class HoleView : ContentView
     void ApplySize()
     {
         double d = Diameter, k = d / DesignDiameter;
-        double w = d + 8, h = w * ArtHeight / ArtWidth;   // the pixel art is 44 x 34
+        double w = d + 8, h = w * ArtHeight / ArtWidth;
         Area.WidthRequest = w;
-        Area.HeightRequest = d + 18;                     // headroom for the flag
-        PitImage.WidthRequest = Lid.WidthRequest = w;
-        PitImage.HeightRequest = Lid.HeightRequest = h;
-        NumberLabel.FontSize = 26 * k;
+        Area.HeightRequest = h;
+        NumberLabel.FontSize = 24 * k;
+        // the pit's centre is 10 art rows above the bottom of a frame
+        double pit = h * 10 / ArtHeight;
         Glow.WidthRequest = w * 0.62;
-        Glow.HeightRequest = h * 0.36;
-        Glow.Margin = new Thickness(0, 0, 0, h * 0.12);
-        EmptyMark.FontSize = 30 * k;
-        EmptyMark.Margin = new Thickness(0, 0, 0, h * 0.2);
+        Glow.HeightRequest = h * 0.3;
+        Glow.Margin = new Thickness(0, 0, 0, pit - h * 0.15);
+        EmptyMark.FontSize = 26 * k;
+        EmptyMark.Margin = new Thickness(0, 0, 0, pit - 4 * k);
         Flag.Scale = k;
-        Flag.Margin = new Thickness(20 * k, 0, 0, h * 0.24);
+        Flag.Margin = new Thickness(20 * k, 0, 0, pit);
     }
 
-    /// <summary>
-    /// Rattles the lid in its hole, as if the flag is being hidden. Only the lid turns:
-    /// moving the hole or the lid left stale pieces of the screen behind on Windows.
-    /// </summary>
+    void ShowHoleFrame(int index)
+    {
+        holeFrames[shownHoleFrame].Opacity = 0;
+        holeFrames[index].Opacity = 1;
+        shownHoleFrame = index;
+    }
+
+    async Task PlayHoleFrames(int first, int last, int frameMs)
+    {
+        for (int i = first; i <= last; i++)
+        {
+            ShowHoleFrame(i);
+            await Task.Delay(frameMs);
+        }
+    }
+
+    /// <summary>Rattles the lid in its hole, as if the flag is being hidden.</summary>
     public async Task WobbleAsync()
     {
-        // Rotation only, and small: turning it never draws far outside its own place.
-        var random = Random.Shared;
-        for (int i = 0; i < 3; i++)
-            await Lid.RotateToAsync(random.Next(6, 12) * (i % 2 == 0 ? 1 : -1), 110, Easing.SinInOut);
-        await Lid.RotateToAsync(0, 110, Easing.SinOut);
+        await PlayHoleFrames(RattleFirst, RattleLast, 70);
+        ShowHoleFrame(0);
     }
 
-    /// <summary>Lifts the lid, then shows the flag rising or an empty mark.</summary>
+    /// <summary>Swings the lid open, then shows the flag rising or a puff of dust.</summary>
     public async Task OpenAsync(bool hasFlag)
     {
-        // The lid lifts a little and fades, staying inside the hole's bounds. Flying it far above the hole
-        // left trails of it on screen on Windows, which showed up when the next round started.
-        await Task.WhenAll(
-            Lid.TranslateToAsync(0, -Diameter * 0.12, 260, Easing.CubicIn),
-            Lid.ScaleToAsync(1.08, 260),
-            Lid.RotateToAsync(-12, 260),
-            Lid.FadeToAsync(0, 260));
+        NumberLabel.Opacity = 0;
+        await PlayHoleFrames(OpenFirst, OpenLast, 30);
 
         if (!hasFlag)
         {
             EmptyMark.IsVisible = true;
-            await EmptyMark.FadeToAsync(1, 150);
+            await Task.WhenAll(PlayDust(), EmptyMark.FadeToAsync(1, 300));
             return;
         }
 
@@ -92,16 +117,24 @@ public partial class HoleView : ContentView
             Flag.TranslateToAsync(0, 0, 600, Easing.SpringOut));
     }
 
+    async Task PlayDust()
+    {
+        foreach (var frame in dustFrames)
+        {
+            frame.Opacity = 1;
+            await Task.Delay(45);
+            frame.Opacity = 0;
+        }
+    }
+
     /// <summary>Closes the lid again for a new round.</summary>
     public void Reset()
     {
-        Lid.TranslationY = 0;
-        Lid.Rotation = 0;
-        Lid.Scale = 1;
-        Lid.Opacity = 1;
+        ShowHoleFrame(0);
+        foreach (var frame in dustFrames) frame.Opacity = 0;
+        NumberLabel.Opacity = 1;
         Glow.Opacity = Flag.Opacity = EmptyMark.Opacity = 0;
-        // Collapse them too: on Windows, views left at opacity 0 inside a moving hole
-        // briefly showed up as stray pieces (flag, glow) while the holes wobbled.
+        // Collapse them too: on Windows, views left at opacity 0 briefly showed up as stray pieces.
         Glow.IsVisible = Flag.IsVisible = EmptyMark.IsVisible = false;
     }
 }

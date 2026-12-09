@@ -7,7 +7,7 @@ public sealed partial class Loc
     {
         ["tr"] = new()
         {
-            ["Play"] = "Oyuna Başla", ["Settings"] = "Ayarlar", ["Developers"] = "Geliştiriciler", ["Back"] = "Geri", ["MainMenu"] = "Ana Menü", ["Tagline"] = "Bayrağı bul, puanları topla.", ["Language"] = "DİL", ["ResetRecord"] = "Rekorları Sıfırla", ["ResetRecordQuestion"] = "Kayıtlı bütün rekorlar silinsin mi?", ["NoRecord"] = "Henüz rekor yok", ["Course"] = "BIL205 Dönem Ödevi · 2026",
+            ["Play"] = "Oyuna Başla", ["Settings"] = "Ayarlar", ["Developers"] = "Geliştiriciler", ["Back"] = "Geri", ["MainMenu"] = "Ana Menü", ["Tagline"] = "Bayrağı bul, puanları topla.", ["Language"] = "DİL", ["FlagChoice"] = "BAYRAK", ["Flag_tr"] = "Türkiye", ["Flag_az"] = "Azerbaycan", ["Flag_de"] = "Almanya", ["Flag_fr"] = "Fransa", ["Flag_it"] = "İtalya", ["Flag_ua"] = "Ukrayna", ["Flag_jp"] = "Japonya", ["NewRecordTrophy"] = "Rekor kupası", ["ResetRecord"] = "Rekorları Sıfırla", ["ResetRecordQuestion"] = "Kayıtlı bütün rekorlar silinsin mi?", ["NoRecord"] = "Henüz rekor yok", ["Course"] = "BIL205 Dönem Ödevi · 2026",
             ["AppName"] = "Bayrak Avı", ["AppCaption"] = "BAYRAK AVI",
             ["Points"] = "KAZANÇ", ["Tries"] = "HAK", ["Time"] = "SÜRE", ["Seconds"] = "sn",
             ["Record"] = "REKOR", ["NewRecord"] = "YENİ REKOR!",
@@ -42,7 +42,7 @@ public sealed partial class Loc
         },
         ["en"] = new()
         {
-            ["Play"] = "Start Game", ["Settings"] = "Settings", ["Developers"] = "Developers", ["Back"] = "Back", ["MainMenu"] = "Main Menu", ["Tagline"] = "Find the flag, collect the points.", ["Language"] = "LANGUAGE", ["ResetRecord"] = "Reset Records", ["ResetRecordQuestion"] = "Delete all saved records?", ["NoRecord"] = "No record yet", ["Course"] = "BIL205 Term Project · 2026",
+            ["Play"] = "Start Game", ["Settings"] = "Settings", ["Developers"] = "Developers", ["Back"] = "Back", ["MainMenu"] = "Main Menu", ["Tagline"] = "Find the flag, collect the points.", ["Language"] = "LANGUAGE", ["FlagChoice"] = "FLAG", ["Flag_tr"] = "Türkiye", ["Flag_az"] = "Azerbaijan", ["Flag_de"] = "Germany", ["Flag_fr"] = "France", ["Flag_it"] = "Italy", ["Flag_ua"] = "Ukraine", ["Flag_jp"] = "Japan", ["NewRecordTrophy"] = "Record trophy", ["ResetRecord"] = "Reset Records", ["ResetRecordQuestion"] = "Delete all saved records?", ["NoRecord"] = "No record yet", ["Course"] = "BIL205 Term Project · 2026",
             ["AppName"] = "Flag Hunt", ["AppCaption"] = "FLAG HUNT",
             ["Points"] = "PRIZE", ["Tries"] = "TRY", ["Time"] = "TIME", ["Seconds"] = "s",
             ["Record"] = "BEST", ["NewRecord"] = "NEW RECORD!",
@@ -77,7 +77,7 @@ public sealed partial class Loc
         },
         ["ru"] = new()
         {
-            ["Play"] = "Начать игру", ["Settings"] = "Настройки", ["Developers"] = "Разработчики", ["Back"] = "Назад", ["MainMenu"] = "Главное меню", ["Tagline"] = "Найди флаг, собери очки.", ["Language"] = "ЯЗЫК", ["ResetRecord"] = "Сбросить рекорды", ["ResetRecordQuestion"] = "Удалить все сохранённые рекорды?", ["NoRecord"] = "Рекорда пока нет", ["Course"] = "BIL205 Курсовой проект · 2026",
+            ["Play"] = "Начать игру", ["Settings"] = "Настройки", ["Developers"] = "Разработчики", ["Back"] = "Назад", ["MainMenu"] = "Главное меню", ["Tagline"] = "Найди флаг, собери очки.", ["Language"] = "ЯЗЫК", ["FlagChoice"] = "ФЛАГ", ["Flag_tr"] = "Турция", ["Flag_az"] = "Азербайджан", ["Flag_de"] = "Германия", ["Flag_fr"] = "Франция", ["Flag_it"] = "Италия", ["Flag_ua"] = "Украина", ["Flag_jp"] = "Япония", ["NewRecordTrophy"] = "Кубок рекорда", ["ResetRecord"] = "Сбросить рекорды", ["ResetRecordQuestion"] = "Удалить все сохранённые рекорды?", ["NoRecord"] = "Рекорда пока нет", ["Course"] = "BIL205 Курсовой проект · 2026",
             ["AppName"] = "Охота за флагом", ["AppCaption"] = "ОХОТА ЗА ФЛАГОМ",
             ["Points"] = "ПРИЗ", ["Tries"] = "ХОД", ["Time"] = "ВРЕМЯ", ["Seconds"] = "с",
             ["Record"] = "РЕКОРД", ["NewRecord"] = "НОВЫЙ РЕКОРД!",
@@ -112,7 +112,7 @@ public sealed partial class Loc
         },
         ["de"] = new()
         {
-            ["Play"] = "Spiel starten", ["Settings"] = "Einstellungen", ["Developers"] = "Entwickler", ["Back"] = "Zurück", ["MainMenu"] = "Hauptmenü", ["Tagline"] = "Finde die Flagge, sammle Punkte.", ["Language"] = "SPRACHE", ["ResetRecord"] = "Rekorde löschen", ["ResetRecordQuestion"] = "Alle gespeicherten Rekorde löschen?", ["NoRecord"] = "Noch kein Rekord", ["Course"] = "BIL205 Semesterprojekt · 2026",
+            ["Play"] = "Spiel starten", ["Settings"] = "Einstellungen", ["Developers"] = "Entwickler", ["Back"] = "Zurück", ["MainMenu"] = "Hauptmenü", ["Tagline"] = "Finde die Flagge, sammle Punkte.", ["Language"] = "SPRACHE", ["FlagChoice"] = "FLAGGE", ["Flag_tr"] = "Türkei", ["Flag_az"] = "Aserbaidschan", ["Flag_de"] = "Deutschland", ["Flag_fr"] = "Frankreich", ["Flag_it"] = "Italien", ["Flag_ua"] = "Ukraine", ["Flag_jp"] = "Japan", ["NewRecordTrophy"] = "Rekordpokal", ["ResetRecord"] = "Rekorde löschen", ["ResetRecordQuestion"] = "Alle gespeicherten Rekorde löschen?", ["NoRecord"] = "Noch kein Rekord", ["Course"] = "BIL205 Semesterprojekt · 2026",
             ["AppName"] = "Flaggenjagd", ["AppCaption"] = "FLAGGENJAGD",
             ["Points"] = "GEWINN", ["Tries"] = "ZUG", ["Time"] = "ZEIT", ["Seconds"] = "s",
             ["Record"] = "REKORD", ["NewRecord"] = "NEUER REKORD!",

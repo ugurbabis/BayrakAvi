@@ -105,6 +105,8 @@
                     <Label Text="{l:T Settings}" FontFamily="Display" FontSize="24" />
                     <Label Text="{l:T Language}" Style="{StaticResource Caption}" Margin="0,6,0,0" />
                     <c:LanguagePicker HorizontalOptions="Start" />
+                    <Label Text="{l:T FlagChoice}" Style="{StaticResource Caption}" Margin="0,8,0,0" />
+                    <c:FlagPicker />
                     <Label Text="{l:T Difficulty}" Style="{StaticResource Caption}" Margin="0,8,0,0" />
                     <c:ChoiceRow x:Name="DifficultyChoice" />
                     <Label Text="{l:T RoundCount}" Style="{StaticResource Caption}" Margin="0,8,0,0" />
@@ -159,6 +161,9 @@
                     <Label x:Name="ResultDetail" Style="{StaticResource MutedText}" />
                     <Label x:Name="ResultScore" FontFamily="Display" FontSize="48" HorizontalOptions="Center" />
                     <Label x:Name="RoundInfo" Style="{StaticResource MutedText}" />
+                    <!-- a gold cup turning, rendered in Blender (Tools/render_sprites.py), for a new record -->
+                    <c:SpriteView x:Name="ResultTrophy" WidthRequest="80" HeightRequest="80" HorizontalOptions="Center"
+                                  IsVisible="False" SemanticProperties.Description="{l:T NewRecordTrophy}" />
                     <Border x:Name="ResultBestBadge" Padding="12,4" StrokeShape="RoundRectangle 0" StrokeThickness="0"
                             HorizontalOptions="Center" BackgroundColor="{StaticResource Accent}">
                         <Label x:Name="ResultBest" TextColor="{StaticResource OnAccent}" FontSize="13" FontFamily="Display" />

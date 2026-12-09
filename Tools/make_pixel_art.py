@@ -1,4 +1,5 @@
-"""Draws the game's pixel art into Resources/Images.
+"""Draws the game's flat pixel art (scenery, ornament) into Resources/Images.
+The 3D props (lid, dust, trophy) come from Blender: see Tools/render_sprites.py.
 
 Every picture is drawn on a small grid, one cell per art pixel, then scaled up with
 nearest-neighbour so the pixels stay square. Run again after changing a drawing:
@@ -21,13 +22,6 @@ HILL_FAR = (34, 34, 34, 255)
 HILL_NEAR = (52, 52, 52, 255)
 STONE = (78, 78, 78, 255)
 STONE_LIGHT = (104, 104, 104, 255)
-LID_SIDE_DARK = (66, 66, 66, 255)
-LID_SIDE = (92, 92, 92, 255)
-LID_TOP = (138, 138, 138, 255)
-LID_TOP_LIGHT = (170, 170, 170, 255)
-LID_GROOVE = (110, 110, 110, 255)
-PIT = (8, 8, 8, 255)
-PIT_WALL = (30, 30, 30, 255)
 
 
 def canvas(w, h):
@@ -68,43 +62,6 @@ def crescent_star(img, ox, oy, color):
     ellipse(img, ox + 5.3, oy + 4.5, 3.2, 3.6, CLEAR)
     for x, y in ((9, 4), (10, 3), (10, 4), (10, 5), (11, 4), (12, 4), (9, 6), (11, 6)):
         img.putpixel((ox + x, oy + y), color)
-
-
-def lid():
-    """A round iron lid seen from above at an angle, with a handle at the back."""
-    img = canvas(44, 34)
-    for dy, color in ((7, INK), (6, LID_SIDE_DARK), (4, INK), (3, LID_SIDE)):
-        ellipse(img, 22, 16 + dy, 20, 10, color)
-    ellipse(img, 22, 16, 20, 10, INK)
-    ellipse(img, 22, 16, 19, 9, LID_TOP)
-    ellipse(img, 22, 15, 16, 7, LID_GROOVE)
-    ellipse(img, 22, 15.5, 15, 6.4, LID_TOP)
-    ellipse(img, 17, 12, 7, 2.5, LID_TOP_LIGHT)       # light from the top left
-    # handle: a small bracket on the back edge
-    rect(img, 17, 3, 27, 7, INK)
-    rect(img, 18, 4, 26, 5, STONE_LIGHT)
-    rect(img, 18, 6, 19, 7, STONE_LIGHT)
-    rect(img, 25, 6, 26, 7, STONE_LIGHT)
-    return img
-
-
-def pit():
-    """The open hole: a stone rim around a dark shaft."""
-    img = canvas(44, 34)
-    ellipse(img, 22, 23, 21, 10.5, INK)
-    ellipse(img, 22, 23, 20, 9.5, STONE)
-    ellipse(img, 22, 21.5, 18, 7.5, STONE_LIGHT)
-    ellipse(img, 22, 23, 16.5, 7, INK)
-    ellipse(img, 22, 23.5, 15.5, 6.2, PIT_WALL)
-    ellipse(img, 22, 24.5, 14, 5, PIT)
-    return img
-
-
-def ground_marks(img, y, rng):
-    """Short dirt dashes around the base of a hole."""
-    for _ in range(6):
-        x = rng.choice([rng.randint(0, 6), rng.randint(37, 43)])
-        rect(img, x, y, x + rng.randint(1, 3), y, STONE)
 
 
 def sky():
@@ -193,13 +150,6 @@ def ornament():
 
 
 if __name__ == "__main__":
-    rng = random.Random(5)
-    closed = lid()
-    ground_marks(closed, 32, rng)
-    save(closed, "pixel_lid.png", 4)
-    opened = pit()
-    ground_marks(opened, 32, rng)
-    save(opened, "pixel_pit.png", 4)
     save(sky(), "pixel_sky.png", 4)
     save(ruins(), "pixel_ruins.png", 4)
     save(ornament(), "pixel_crescent.png", 3)

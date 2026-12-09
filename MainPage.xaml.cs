@@ -23,6 +23,7 @@ public partial class MainPage : ContentPage
     public MainPage()
     {
         InitializeComponent();
+        ResultTrophy.Load("trophy", 16);
 
         ticker = Dispatcher.CreateTimer();
         ticker.Interval = TimeSpan.FromMilliseconds(100);
@@ -129,7 +130,11 @@ public partial class MainPage : ContentPage
         ShowCard(ResultCard);
         Sfx.Play(newRecord ? "record" : "found");
         var wave = ResultFlag.WaveAsync(newRecord ? 4 : 2);   // a record gets a longer flutter
-        if (newRecord) await PulseAsync(ResultBestBadge);
+        if (newRecord)
+        {
+            ResultTrophy.Play();
+            await PulseAsync(ResultBestBadge);
+        }
         await wave;
     }
 
@@ -155,6 +160,7 @@ public partial class MainPage : ContentPage
 
         var best = BestScore.Get(GameSettings.Mode);
         ResultBestBadge.IsVisible = lastRound && best is not null;
+        ResultTrophy.IsVisible = newRecord;
         ResultBest.Text = newRecord ? T["NewRecord"] : $"{T["Record"]} {best?.Score} · {best?.Name}";
         ResultNextButton.Text = T[lastRound ? "NextPlayer" : "NextRound"];
     }
@@ -277,7 +283,11 @@ public partial class MainPage : ContentPage
     /// <summary>Shows one card over the game, or none (null) to play.</summary>
     void ShowCard(Border? card)
     {
-        if (card != ResultCard) ResultFlag.StopWave();   // stop drawing the flag before its card hides
+        if (card != ResultCard)
+        {
+            ResultFlag.StopWave();   // stop drawing the flag and the cup before their card hides
+            ResultTrophy.Stop();
+        }
         foreach (var c in Cards)
             c.IsVisible = c == card;
         Dim.Opacity = card is null ? 0 : 1;   // opacity, not IsVisible: collapsing it left stale pieces on Windows
