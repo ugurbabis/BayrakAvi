@@ -1,53 +1,30 @@
-<!-- One hiding spot: a sunken hole with a lid. Sizes are set from Diameter in code. -->
+<!-- One hiding spot: a stone hole with an iron lid, drawn as pixel art (Tools/make_pixel_art.py).
+     Sizes are set from Diameter in code. -->
 <ContentView
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" x:Class="BayrakAvi.Controls.HoleView"
-             xmlns:c="clr-namespace:BayrakAvi.Controls">
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:c="clr-namespace:BayrakAvi.Controls"
+    x:Class="BayrakAvi.Controls.HoleView">
     <ContentView.GestureRecognizers>
         <TapGestureRecognizer Tapped="OnTapped" />
     </ContentView.GestureRecognizers>
 
-    <Grid RowDefinitions="Auto,Auto" RowSpacing="-16" HorizontalOptions="Center">
-        <Grid x:Name="Area">
-            <!-- Rim and hole. Borders, not Ellipse shapes: on Windows MAUI shapes are Win2D canvases,
-                 which left stale pieces on screen while the holes moved. -->
-            <Border x:Name="Rim" StrokeShape="Ellipse" StrokeThickness="0" Background="{StaticResource CardBorder}" VerticalOptions="End" />
-            <Border x:Name="Pit" StrokeShape="Ellipse" StrokeThickness="0" VerticalOptions="End">
-                <Border.Background>
-                    <RadialGradientBrush Center="0.5,0.35" Radius="0.6">
-                        <GradientStop Color="{StaticResource Pit}" Offset="0" />
-                        <GradientStop Color="{StaticResource PitEdge}" Offset="1" />
-                    </RadialGradientBrush>
-                </Border.Background>
-            </Border>
+    <Grid x:Name="Area" HorizontalOptions="Center">
+        <Image x:Name="PitImage" Source="pixel_pit.png" Aspect="Fill" VerticalOptions="End" />
 
-            <!-- Contents, shown after opening -->
-            <Border x:Name="Glow" StrokeShape="Ellipse" StrokeThickness="0" Background="{StaticResource Accent}" Opacity="0" IsVisible="False" VerticalOptions="End" />
-            <Label x:Name="EmptyMark" Text="✕" TextColor="{StaticResource Muted}" Opacity="0" IsVisible="False"
-                   HorizontalOptions="Center" VerticalOptions="End" />
-            <c:FlagView x:Name="Flag" Opacity="0" IsVisible="False" HorizontalOptions="Center" VerticalOptions="End" AnchorY="1" />
+        <!-- Contents, shown after opening. Borders, not Ellipse shapes: on Windows MAUI shapes are
+             Win2D canvases, which left stale pieces on screen while things moved. -->
+        <Border x:Name="Glow" StrokeShape="Ellipse" StrokeThickness="0" Background="{StaticResource Accent}"
+                Opacity="0" IsVisible="False" VerticalOptions="End" HorizontalOptions="Center" />
+        <Label x:Name="EmptyMark" Text="✕" TextColor="{StaticResource Muted}" Opacity="0" IsVisible="False"
+               HorizontalOptions="Center" VerticalOptions="End" />
+        <c:FlagView x:Name="Flag" Opacity="0" IsVisible="False" HorizontalOptions="Center" VerticalOptions="End" AnchorY="1" />
 
-            <!-- Lid -->
-            <Grid x:Name="Lid" VerticalOptions="End">
-                <Border StrokeShape="Ellipse" Stroke="{StaticResource LidEdge}" StrokeThickness="2">
-                    <Border.Background>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                            <GradientStop Color="{StaticResource Lid}" Offset="0" />
-                            <GradientStop Color="{StaticResource LidDark}" Offset="1" />
-                        </LinearGradientBrush>
-                    </Border.Background>
-                </Border>
-                <Border x:Name="LidRing" StrokeShape="Ellipse" Stroke="{StaticResource LidDark}" StrokeThickness="2"
-                        HorizontalOptions="Center" VerticalOptions="Center" />
-                <Border x:Name="LidHandle" StrokeShape="RoundRectangle 4" StrokeThickness="0" Background="{StaticResource LidEdge}"
-                        HeightRequest="8" HorizontalOptions="Center" VerticalOptions="Center" />
-            </Grid>
-        </Grid>
-
-        <Border x:Name="Badge" Grid.Row="1" WidthRequest="34" HeightRequest="34" StrokeShape="RoundRectangle 17"
-                BackgroundColor="{StaticResource Card}" Stroke="{StaticResource CardBorder}">
-            <Label x:Name="NumberLabel" FontFamily="Display"
+        <!-- Lid. The rows put the number on the middle of the lid's top face (art rows 6 to 25 of 34). -->
+        <Grid x:Name="Lid" RowDefinitions="6*,19*,9*" VerticalOptions="End">
+            <Image Grid.RowSpan="3" Source="pixel_lid.png" Aspect="Fill" />
+            <Label x:Name="NumberLabel" Grid.Row="1" FontFamily="Display" TextColor="{StaticResource Text}"
                    HorizontalOptions="Center" VerticalOptions="Center" />
-        </Border>
+        </Grid>
     </Grid>
 </ContentView>

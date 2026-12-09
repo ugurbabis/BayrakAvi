@@ -2,7 +2,8 @@ namespace BayrakAvi.Controls;
 
 public partial class HoleView : ContentView
 {
-    const double DesignDiameter = 132;   // the hole was drawn at this size; other sizes scale from it
+    const double DesignDiameter = 132;   // the hole was laid out at this size; other sizes scale from it
+    const double ArtWidth = 44, ArtHeight = 34;
 
     public static readonly BindableProperty NumberProperty = BindableProperty.Create(
         nameof(Number), typeof(int), typeof(HoleView), 0,
@@ -37,23 +38,20 @@ public partial class HoleView : ContentView
     void ApplySize()
     {
         double d = Diameter, k = d / DesignDiameter;
-        Area.WidthRequest = d + 8;
-        Area.HeightRequest = d + 18;
-        SetSize(Rim, d);
-        SetSize(Pit, d * 0.85);
-        SetSize(Glow, d * 0.85);
-        Pit.Margin = Glow.Margin = new Thickness(0, 0, 0, d * 0.075);
-        SetSize(Lid, d * 0.91);
-        Lid.Margin = new Thickness(0, 0, 0, d * 0.045);
-        SetSize(LidRing, d * 0.64);
-        LidHandle.WidthRequest = d * 0.26;
+        double w = d + 8, h = w * ArtHeight / ArtWidth;   // the pixel art is 44 x 34
+        Area.WidthRequest = w;
+        Area.HeightRequest = d + 18;                     // headroom for the flag
+        PitImage.WidthRequest = Lid.WidthRequest = w;
+        PitImage.HeightRequest = Lid.HeightRequest = h;
+        NumberLabel.FontSize = 26 * k;
+        Glow.WidthRequest = w * 0.62;
+        Glow.HeightRequest = h * 0.36;
+        Glow.Margin = new Thickness(0, 0, 0, h * 0.12);
         EmptyMark.FontSize = 30 * k;
-        EmptyMark.Margin = new Thickness(0, 0, 0, 48 * k);
+        EmptyMark.Margin = new Thickness(0, 0, 0, h * 0.2);
         Flag.Scale = k;
-        Flag.Margin = new Thickness(20 * k, 0, 0, 40 * k);
+        Flag.Margin = new Thickness(20 * k, 0, 0, h * 0.24);
     }
-
-    static void SetSize(VisualElement element, double size) => element.WidthRequest = element.HeightRequest = size;
 
     /// <summary>
     /// Rattles the lid in its hole, as if the flag is being hidden. Only the lid turns:
@@ -61,11 +59,11 @@ public partial class HoleView : ContentView
     /// </summary>
     public async Task WobbleAsync()
     {
-        // Rotation only: the lid is round, so turning it never draws outside its own place.
+        // Rotation only, and small: turning it never draws far outside its own place.
         var random = Random.Shared;
         for (int i = 0; i < 3; i++)
-            await Lid.RotateToAsync(random.Next(20, 36) * (i % 2 == 0 ? 1 : -1), 120, Easing.SinInOut);
-        await Lid.RotateToAsync(0, 120, Easing.SinOut);
+            await Lid.RotateToAsync(random.Next(6, 12) * (i % 2 == 0 ? 1 : -1), 110, Easing.SinInOut);
+        await Lid.RotateToAsync(0, 110, Easing.SinOut);
     }
 
     /// <summary>Lifts the lid, then shows the flag rising or an empty mark.</summary>
@@ -88,8 +86,6 @@ public partial class HoleView : ContentView
 
         Flag.TranslationY = 50;
         Flag.IsVisible = Glow.IsVisible = true;
-        Badge.BackgroundColor = Res("Accent");
-        NumberLabel.TextColor = Res("OnAccent");
         await Task.WhenAll(
             Glow.FadeToAsync(0.35, 300),
             Flag.FadeToAsync(1, 200),
@@ -107,9 +103,5 @@ public partial class HoleView : ContentView
         // Collapse them too: on Windows, views left at opacity 0 inside a moving hole
         // briefly showed up as stray pieces (flag, glow) while the holes wobbled.
         Glow.IsVisible = Flag.IsVisible = EmptyMark.IsVisible = false;
-        Badge.BackgroundColor = Res("Card");
-        NumberLabel.TextColor = Res("Text");
     }
-
-    static Color Res(string key) => (Color)Application.Current!.Resources[key];
 }

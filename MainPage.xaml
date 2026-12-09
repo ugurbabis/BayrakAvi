@@ -7,6 +7,10 @@
              BackgroundColor="{StaticResource Bg}">
 
     <Grid>
+        <!-- Pixel night scenery behind everything (Tools/make_pixel_art.py) -->
+        <Image Source="pixel_sky.png" Aspect="AspectFit" VerticalOptions="Start" InputTransparent="True" />
+        <Image Source="pixel_ruins.png" Aspect="AspectFit" VerticalOptions="End" InputTransparent="True" />
+
         <!-- Row 0: game area with cards on top of it. Row 1: Reset / Results, always reachable. -->
         <Grid RowDefinitions="*,Auto" Padding="20,24,20,20" RowSpacing="16">
 
@@ -18,9 +22,9 @@
                         <Label Text="{l:T AppCaption}" Style="{StaticResource Caption}" />
                         <Label x:Name="PlayerLabel" Text="-" FontFamily="Display" FontSize="22" />
                     </VerticalStackLayout>
-                    <Border Grid.Column="1" VerticalOptions="Center" Padding="12,6" StrokeShape="RoundRectangle 12"
+                    <Border Grid.Column="1" VerticalOptions="Center" Padding="12,6" StrokeShape="RoundRectangle 0" StrokeThickness="2"
                             BackgroundColor="{StaticResource AccentSoft}" Stroke="{StaticResource Accent}">
-                        <Label x:Name="BestLabel" FontSize="12" FontFamily="OpenSansSemibold" TextColor="{StaticResource Accent}" />
+                        <Label x:Name="BestLabel" FontSize="13" FontFamily="Display" TextColor="{StaticResource Accent}" />
                     </Border>
                 </Grid>
 
@@ -66,8 +70,13 @@
             <!-- Main menu: first screen when the app opens -->
             <Border x:Name="MenuCard" Style="{StaticResource CardBox}" VerticalOptions="Center" Padding="24,28">
                 <VerticalStackLayout Spacing="12">
-                    <c:FlagView HorizontalOptions="Center" Scale="1.2" Margin="0,6,0,10" />
-                    <Label Text="{l:T AppName}" Style="{StaticResource Title}" FontSize="32" />
+                    <Label Text="{l:T AppName}" Style="{StaticResource Title}" FontSize="44" Margin="0,8,0,0" />
+                    <!-- ——— ☾★ ——— under the title -->
+                    <Grid ColumnDefinitions="*,Auto,*" ColumnSpacing="12" Margin="16,0,16,6">
+                        <BoxView HeightRequest="3" Color="{StaticResource Frame}" VerticalOptions="Center" />
+                        <Image Grid.Column="1" Source="pixel_crescent.png" WidthRequest="42" HeightRequest="27" />
+                        <BoxView Grid.Column="2" HeightRequest="3" Color="{StaticResource Frame}" VerticalOptions="Center" />
+                    </Grid>
                     <Label Text="{l:T Tagline}" Style="{StaticResource MutedText}" Margin="0,0,0,10" />
                     <Button Text="{l:T Play}" Style="{StaticResource PrimaryButton}" Clicked="OnPlayClicked" />
                     <Button Text="{l:T Rules}" Style="{StaticResource GhostButton}" Clicked="OnRulesClicked" />
@@ -140,9 +149,9 @@
                 <VerticalStackLayout Spacing="10">
                     <Grid HorizontalOptions="Center">
                         <c:FlagView x:Name="ResultFlag" />
-                        <Border x:Name="ResultBadge" WidthRequest="34" HeightRequest="34" StrokeShape="RoundRectangle 17"
+                        <Border x:Name="ResultBadge" WidthRequest="34" HeightRequest="34" StrokeShape="RoundRectangle 0"
                                 StrokeThickness="0" HorizontalOptions="End" VerticalOptions="End" Margin="0,0,-6,6">
-                            <Label x:Name="ResultBadgeIcon" TextColor="{StaticResource OnAccent}" FontFamily="OpenSansSemibold"
+                            <Label x:Name="ResultBadgeIcon" TextColor="{StaticResource OnAccent}" FontFamily="Display"
                                    HorizontalOptions="Center" VerticalOptions="Center" />
                         </Border>
                     </Grid>
@@ -150,9 +159,9 @@
                     <Label x:Name="ResultDetail" Style="{StaticResource MutedText}" />
                     <Label x:Name="ResultScore" FontFamily="Display" FontSize="48" HorizontalOptions="Center" />
                     <Label x:Name="RoundInfo" Style="{StaticResource MutedText}" />
-                    <Border x:Name="ResultBestBadge" Padding="12,4" StrokeShape="RoundRectangle 10" StrokeThickness="0"
+                    <Border x:Name="ResultBestBadge" Padding="12,4" StrokeShape="RoundRectangle 0" StrokeThickness="0"
                             HorizontalOptions="Center" BackgroundColor="{StaticResource Accent}">
-                        <Label x:Name="ResultBest" TextColor="{StaticResource OnAccent}" FontSize="12" FontFamily="OpenSansSemibold" />
+                        <Label x:Name="ResultBest" TextColor="{StaticResource OnAccent}" FontSize="13" FontFamily="Display" />
                     </Border>
                     <Button x:Name="ResultNextButton" Style="{StaticResource PrimaryButton}" Clicked="OnResultNextClicked" Margin="0,10,0,0" />
                     <Button Text="{l:T MainMenu}" Style="{StaticResource GhostButton}" Clicked="OnBackToMenuClicked" />
@@ -174,7 +183,7 @@
                             <DataTemplate x:DataType="m:ResultRow">
                                 <Border Style="{StaticResource StatBox}" BackgroundColor="{StaticResource Bg}" Padding="14,10" Margin="0,0,0,8">
                                     <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="10">
-                                        <Border StrokeShape="Ellipse" StrokeThickness="0" BackgroundColor="{Binding Medal}" WidthRequest="10" HeightRequest="10" />
+                                        <Border StrokeShape="RoundRectangle 0" StrokeThickness="0" BackgroundColor="{Binding Medal}" WidthRequest="10" HeightRequest="10" />
                                         <Label Grid.Column="1" Text="{Binding Rank}" TextColor="{StaticResource Muted}" VerticalOptions="Center" />
                                         <VerticalStackLayout Grid.Column="2">
                                             <Label Text="{Binding Name}" FontFamily="Display" LineBreakMode="TailTruncation" />

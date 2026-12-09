@@ -21,13 +21,12 @@ public sealed class LanguagePicker : ContentView
                 HeightRequest = Size,
                 Padding = 3,
                 StrokeThickness = 2,
-                StrokeShape = new RoundRectangle { CornerRadius = Size / 2 },
+                StrokeShape = new RoundRectangle { CornerRadius = 0 },
                 Content = new Image
                 {
                     Source = $"flag_{language}.png",
                     WidthRequest = inner,
                     HeightRequest = inner,
-                    Clip = new EllipseGeometry(new Point(inner / 2, inner / 2), inner / 2, inner / 2),
                 },
             };
             item.GestureRecognizers.Add(new TapGestureRecognizer { Command = new Command(() => Loc.Instance.SetLanguage(language)) });

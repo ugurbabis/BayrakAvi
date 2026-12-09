@@ -3,43 +3,39 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
 
-    <!-- 60-30-10 palette. 60: Bg (page). 30: Card family (cards, stats, holes, lids).
-         10: Accent (primary buttons, selections, record). The red flag is the game object, not UI. -->
-    <Color x:Key="Bg">#17191C</Color>
-    <Color x:Key="Overlay">#E60D0E10</Color>
+    <!-- Pixel night: black page, white frames, one green accent. 60: Bg. 30: white frames and stone greys
+         (the pixel art in Resources/Images). 10: Accent (primary buttons, selections, record). -->
+    <Color x:Key="Bg">#000000</Color>
+    <Color x:Key="Overlay">#E0000000</Color>
 
-    <Color x:Key="Card">#24282D</Color>
-    <Color x:Key="CardBorder">#353B42</Color>
-    <Color x:Key="Sunken">#0F1113</Color>
-    <Color x:Key="Lid">#343A41</Color>
-    <Color x:Key="LidDark">#1F2328</Color>
-    <Color x:Key="LidEdge">#4C545D</Color>
-    <Color x:Key="Pit">#060708</Color>
-    <Color x:Key="PitEdge">#1B1E22</Color>
+    <Color x:Key="Card">#000000</Color>
+    <Color x:Key="Frame">#FFFFFF</Color>
+    <Color x:Key="CardBorder">#5A5A5A</Color>
+    <Color x:Key="Sunken">#141414</Color>
 
-    <Color x:Key="Accent">#4FD69C</Color>
-    <Color x:Key="AccentSoft">#15291F</Color>
-    <Color x:Key="OnAccent">#0B1F1A</Color>
+    <Color x:Key="Accent">#4CC44C</Color>
+    <Color x:Key="AccentSoft">#0D260D</Color>
+    <Color x:Key="OnAccent">#000000</Color>
 
-    <Color x:Key="Text">#F2F4F5</Color>
-    <Color x:Key="Muted">#A4ABB3</Color>
-    <Color x:Key="Orange">#F27A3A</Color>
+    <Color x:Key="Text">#FFFFFF</Color>
+    <Color x:Key="Muted">#B4B4B4</Color>
+    <Color x:Key="Orange">#FF8A3D</Color>
 
     <Style TargetType="Label">
         <Setter Property="TextColor" Value="{StaticResource Text}" />
-        <Setter Property="FontFamily" Value="OpenSansRegular" />
+        <Setter Property="FontFamily" Value="Body" />
         <Setter Property="FontSize" Value="15" />
     </Style>
 
     <Style x:Key="Title" TargetType="Label">
         <Setter Property="FontFamily" Value="Display" />
-        <Setter Property="FontSize" Value="26" />
+        <Setter Property="FontSize" Value="28" />
         <Setter Property="HorizontalTextAlignment" Value="Center" />
     </Style>
 
     <Style x:Key="Caption" TargetType="Label">
-        <Setter Property="FontSize" Value="11" />
-        <Setter Property="CharacterSpacing" Value="1.5" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="CharacterSpacing" Value="1" />
         <Setter Property="TextColor" Value="{StaticResource Muted}" />
     </Style>
 
@@ -50,15 +46,15 @@
 
     <Style x:Key="CardBox" TargetType="Border">
         <Setter Property="BackgroundColor" Value="{StaticResource Card}" />
-        <Setter Property="Stroke" Value="{StaticResource CardBorder}" />
-        <Setter Property="StrokeThickness" Value="1" />
-        <Setter Property="StrokeShape" Value="RoundRectangle 24" />
-        <Setter Property="Padding" Value="24" />
+        <Setter Property="Stroke" Value="{StaticResource Frame}" />
+        <Setter Property="StrokeThickness" Value="3" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 0" />
+        <Setter Property="Padding" Value="22" />
     </Style>
 
     <Style x:Key="StatBox" TargetType="Border" BasedOn="{StaticResource CardBox}">
-        <Setter Property="StrokeShape" Value="RoundRectangle 14" />
-        <Setter Property="Padding" Value="8,10" />
+        <Setter Property="StrokeThickness" Value="2" />
+        <Setter Property="Padding" Value="8,8" />
     </Style>
 
     <Style x:Key="StatValue" TargetType="Label">
@@ -70,9 +66,11 @@
     <!-- Buttons: one base style so every button fades the same way when disabled -->
     <Style x:Key="BaseButton" TargetType="Button">
         <Setter Property="FontFamily" Value="Display" />
-        <Setter Property="FontSize" Value="15" />
-        <Setter Property="CornerRadius" Value="14" />
-        <Setter Property="HeightRequest" Value="50" />
+        <Setter Property="FontSize" Value="18" />
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="BorderColor" Value="{StaticResource Frame}" />
+        <Setter Property="BorderWidth" Value="3" />
+        <Setter Property="HeightRequest" Value="52" />
         <Setter Property="VisualStateManager.VisualStateGroups">
             <VisualStateGroupList>
                 <VisualStateGroup x:Name="CommonStates">
@@ -100,14 +98,12 @@
     <Style x:Key="GhostButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
         <Setter Property="BackgroundColor" Value="{StaticResource Card}" />
         <Setter Property="TextColor" Value="{StaticResource Text}" />
-        <Setter Property="BorderColor" Value="{StaticResource CardBorder}" />
-        <Setter Property="BorderWidth" Value="1" />
         <Setter Property="HeightRequest" Value="48" />
     </Style>
 
     <Style x:Key="Chip" TargetType="Button" BasedOn="{StaticResource GhostButton}">
-        <Setter Property="CornerRadius" Value="18" />
         <Setter Property="WidthRequest" Value="48" />
+        <Setter Property="BorderWidth" Value="2" />
         <Setter Property="HeightRequest" Value="36" />
         <Setter Property="Padding" Value="0" />
     </Style>
@@ -116,7 +112,8 @@
         <Setter Property="BackgroundColor" Value="{StaticResource Sunken}" />
         <Setter Property="TextColor" Value="{StaticResource Text}" />
         <Setter Property="PlaceholderColor" Value="{StaticResource Muted}" />
-        <Setter Property="FontSize" Value="16" />
+        <Setter Property="FontFamily" Value="Body" />
+        <Setter Property="FontSize" Value="17" />
         <Setter Property="HeightRequest" Value="48" />
     </Style>
 

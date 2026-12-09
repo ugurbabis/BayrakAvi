@@ -80,13 +80,13 @@ public partial class MainPage
             WidthRequest = 40,
             HeightRequest = 40,
             StrokeThickness = 0,
-            StrokeShape = new RoundRectangle { CornerRadius = 20 },
+            StrokeShape = new RoundRectangle { CornerRadius = 0 },
             BackgroundColor = Res("Accent"),
             Content = new Label
             {
                 Text = initials,
                 TextColor = Res("OnAccent"),
-                FontFamily = "OpenSansSemibold",
+                FontFamily = "Display",
                 HorizontalOptions = LayoutOptions.Center,
                 VerticalOptions = LayoutOptions.Center,
             },

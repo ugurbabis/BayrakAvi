@@ -11,9 +11,9 @@ public static class MauiProgram
 			.UseMauiApp<App>()
 			.ConfigureFonts(fonts =>
 			{
-				fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
-				fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
-				fonts.AddFont("YesevaOne-Regular.ttf", "Display");   // titles, numbers, buttons (OFL)
+				// Pixelify Sans (OFL), cut to two static weights from the variable font
+				fonts.AddFont("PixelifySans-Medium.ttf", "Body");
+				fonts.AddFont("PixelifySans-Bold.ttf", "Display");   // titles, numbers, buttons
 			});
 
 #if DEBUG
