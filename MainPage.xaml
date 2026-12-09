@@ -8,7 +8,7 @@
 
     <Grid>
         <!-- Pixel night scenery behind everything (Tools/make_pixel_art.py) -->
-        <Image Source="pixel_sky.png" Aspect="AspectFit" VerticalOptions="Start" InputTransparent="True" />
+        <Image Source="pixel_sky.png" Aspect="AspectFit" VerticalOptions="Start" InputTransparent="True" Margin="0,-20,0,0" />
         <Image Source="pixel_ruins.png" Aspect="AspectFit" VerticalOptions="End" InputTransparent="True" />
 
         <!-- Row 0: game area with cards on top of it. Row 1: Reset / Results, always reachable. -->
@@ -49,8 +49,10 @@
                     </Border>
                 </Grid>
 
-                <!-- Holes are created in code: 2x2, 3x2 or 3x3 depending on difficulty -->
-                <Grid x:Name="HolesGrid" Grid.Row="2" VerticalOptions="Center" RowSpacing="6" ColumnSpacing="8" />
+                <!-- Holes are created in code: 2x2, 3x2 or 3x3 depending on difficulty.
+                     Kept at the bottom of their row, below the horizon of the sky picture: an open lid
+                     stands up to the top of its hole and would otherwise cover the hills and trees. -->
+                <Grid x:Name="HolesGrid" Grid.Row="2" VerticalOptions="End" RowSpacing="6" ColumnSpacing="8" />
 
                 <Border x:Name="GuessCard" Grid.Row="3" Style="{StaticResource CardBox}" Padding="16,12">
                     <VerticalStackLayout Spacing="10">
