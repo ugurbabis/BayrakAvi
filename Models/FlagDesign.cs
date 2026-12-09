@@ -24,13 +24,35 @@ public sealed record FlagDesign(string Code, Color Field, IReadOnlyList<FlagPart
         new("jp", Hex("#FFFFFF"), [new FlagPart([.. Circle(0.75, 0.5, 0.3, 48)], Hex("#BC002D"))]),
     ];
 
-    public static FlagDesign Find(string code) => All.FirstOrDefault(f => f.Code == code) ?? All[0];
+    /// <summary>Flags used only for the language buttons.</summary>
+    static readonly IReadOnlyList<FlagDesign> LanguageOnly =
+    [
+        new("ru", Hex("#FFFFFF"), [Band(1 / 3.0, 2 / 3.0, Hex("#0039A6")), Band(2 / 3.0, 1, Hex("#D52B1E"))]),
+        new("gb", Hex("#012169"),
+        [
+            Line(0, 0, 1.5, 1, 0.2, Colors.White), Line(1.5, 0, 0, 1, 0.2, Colors.White),
+            Line(0, 0, 1.5, 1, 0.067, Hex("#C8102E")), Line(1.5, 0, 0, 1, 0.067, Hex("#C8102E")),
+            Column(0.583, 0.917, Colors.White), Band(1 / 3.0, 2 / 3.0, Colors.White),
+            Column(0.65, 0.85, Hex("#C8102E")), Band(0.4, 0.6, Hex("#C8102E")),
+        ]),
+    ];
+
+    public static FlagDesign Find(string code) =>
+        All.FirstOrDefault(f => f.Code == code) ?? LanguageOnly.FirstOrDefault(f => f.Code == code) ?? All[0];
 
     static Color Hex(string hex) => Color.FromArgb(hex);
 
     static FlagPart Band(double top, double bottom, Color color) => new([new(0, top), new(1.5, top), new(1.5, bottom), new(0, bottom)], color);
 
     static FlagPart Column(double left, double right, Color color) => new([new(left, 0), new(right, 0), new(right, 1), new(left, 1)], color);
+
+    // A straight stripe of the given width from (x0, y0) to (x1, y1), e.g. a diagonal of a saltire.
+    static FlagPart Line(double x0, double y0, double x1, double y1, double width, Color color)
+    {
+        double dx = x1 - x0, dy = y1 - y0, length = Math.Sqrt(dx * dx + dy * dy);
+        double nx = -dy / length * width / 2, ny = dx / length * width / 2;
+        return new([new(x0 + nx, y0 + ny), new(x1 + nx, y1 + ny), new(x1 - nx, y1 - ny), new(x0 - nx, y0 - ny)], color);
+    }
 
     static IEnumerable<Point> Circle(double cx, double cy, double r, int steps)
     {

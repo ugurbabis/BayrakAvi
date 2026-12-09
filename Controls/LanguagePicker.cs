@@ -1,40 +1,25 @@
 using BayrakAvi.Localization;
-using Microsoft.Maui.Controls.Shapes;
+using BayrakAvi.Models;
 
 namespace BayrakAvi.Controls;
 
-/// <summary>A row of round flag buttons. The selected language gets a mint ring.</summary>
+/// <summary>A row of flags, one per UI language. The selected language gets an accent frame.</summary>
 public sealed class LanguagePicker : ContentView
 {
-    const double Size = 38;
+    // The flag shown for each language.
+    static readonly Dictionary<string, string> FlagOf = new() { ["tr"] = "tr", ["en"] = "gb", ["ru"] = "ru", ["de"] = "de" };
+
     readonly Dictionary<string, Border> items = [];
 
     public LanguagePicker()
     {
-        var row = new HorizontalStackLayout { Spacing = 12, HorizontalOptions = LayoutOptions.Center };
         foreach (var language in Loc.Languages)
         {
-            double inner = Size - 10;   // room for the 2 px ring and 3 px gap
-            var item = new Border
-            {
-                WidthRequest = Size,
-                HeightRequest = Size,
-                Padding = 3,
-                StrokeThickness = 2,
-                StrokeShape = new RoundRectangle { CornerRadius = 0 },
-                Content = new Image
-                {
-                    Source = $"flag_{language}.png",
-                    WidthRequest = inner,
-                    HeightRequest = inner,
-                },
-            };
-            item.GestureRecognizers.Add(new TapGestureRecognizer { Command = new Command(() => Loc.Instance.SetLanguage(language)) });
+            var item = FlagSwatch.Create(FlagDesign.Find(FlagOf[language]), () => Loc.Instance.SetLanguage(language));
             SemanticProperties.SetDescription(item, language.ToUpperInvariant());
             items[language] = item;
-            row.Add(item);
         }
-        Content = row;
+        Content = FlagSwatch.Row(items.Values);
 
         Loc.Instance.PropertyChanged += (_, _) => Refresh();
         Refresh();
@@ -46,7 +31,7 @@ public sealed class LanguagePicker : ContentView
         {
             bool selected = language == Loc.Instance.Language;
             item.Stroke = selected ? (Color)Application.Current!.Resources["Accent"] : Colors.Transparent;
-            item.Opacity = selected ? 1 : 0.45;
+            item.Opacity = selected ? 1 : 0.6;
         }
     }
 }
