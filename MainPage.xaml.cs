@@ -189,7 +189,7 @@ public partial class MainPage : ContentPage
         foreach (var id in ids)
         {
             AchievementToastName.Text = T[$"Ach_{id}"];
-            Sfx.Play("record");
+            Sfx.Play("badge");
             await AchievementToast.FadeToAsync(1, 200);
             await Task.Delay(1800);
             await AchievementToast.FadeToAsync(0, 250);
