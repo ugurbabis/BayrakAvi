@@ -1,5 +1,7 @@
 <!-- One hiding spot: a sunken hole with a lid. Sizes are set from Diameter in code. -->
-<ContentView x:Class="BayrakAvi.Controls.HoleView"
+<ContentView
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" x:Class="BayrakAvi.Controls.HoleView"
              xmlns:c="clr-namespace:BayrakAvi.Controls">
     <ContentView.GestureRecognizers>
         <TapGestureRecognizer Tapped="OnTapped" />

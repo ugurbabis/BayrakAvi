@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<ResourceDictionary>
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
 
     <!-- 60-30-10 palette. 60: Bg (page). 30: Card family (cards, stats, holes, lids).
          10: Accent (primary buttons, selections, record). The red flag is the game object, not UI. -->

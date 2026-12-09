@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
-		<!-- Windows only for now. For Android: install the maui-android workload and add net11.0-android here. -->
-		<TargetFrameworks>net11.0-windows10.0.19041.0</TargetFrameworks>
+		<!-- Windows only for now. For Android: install the maui-android workload and add net10.0-android here. -->
+		<TargetFrameworks>net10.0-windows10.0.19041.0</TargetFrameworks>
 
 		<!-- Note for MacCatalyst:
 		The default runtime is maccatalyst-x64, except in Release config, in which case the default is maccatalyst-x64;maccatalyst-arm64.
@@ -58,8 +58,8 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
-		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="11.0.0" />
+		<PackageReference Include="Microsoft.Maui.Controls" Version="10.0.130" />
+		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.16" />
 	</ItemGroup>
 
 	<!-- After every Windows build: copy the app to a fixed folder and point a Desktop shortcut at it,
