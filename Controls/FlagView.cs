@@ -62,7 +62,7 @@ public class FlagView : ContentView
     public string? Code
     {
         get => code;
-        set { code = value; Build(FlagDesign.Find(value ?? GameSettings.FlagCode)); }
+        set { if (code == value) return; code = value; Build(FlagDesign.Find(value ?? GameSettings.FlagCode)); }
     }
 
     void OnFlagChanged(object? sender, EventArgs e)

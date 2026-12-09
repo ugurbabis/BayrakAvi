@@ -54,7 +54,8 @@ public partial class MainPage
 
     static string DifficultyLabel(int holes) => $"{T[holes switch { 4 => "Easy", 6 => "Medium", _ => "Hard" }]} · {holes}";
 
-    static readonly GameMode[] ArcadeModes = [GameMode.Attention, GameMode.TimeAttack];
+    static readonly GameMode[] ArcadeModes =
+        [GameMode.Attention, GameMode.TimeAttack, GameMode.Match, GameMode.SuddenDeath, GameMode.SpeedShuffle, GameMode.FakeFlag, GameMode.Reflex];
 
     // Normal game: the assignment's rules.
     void OnPlayClicked(object? sender, EventArgs e) => ShowStartCard(GameMode.Classic);
@@ -106,7 +107,8 @@ public partial class MainPage
 
     void OnBackToMenuClicked(object? sender, EventArgs e)
     {
-        StopClock();   // leaving a game in the middle ends it
+        StopClock();
+        gameId++;   // stops a running Reflex loop   // leaving a game in the middle ends it
         ShowCard(MenuCard);
     }
 

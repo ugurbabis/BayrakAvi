@@ -161,13 +161,15 @@
                 </Grid>
             </Border>
 
-            <Border x:Name="ArcadeCard" Style="{StaticResource CardBox}" VerticalOptions="Center">
-                <VerticalStackLayout Spacing="12">
+            <Border x:Name="ArcadeCard" Style="{StaticResource CardBox}">
+                <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12">
                     <Label Text="{l:T Arcade}" Style="{StaticResource Title}" />
-                    <Label Text="{l:T ArcadeIntro}" Style="{StaticResource MutedText}" />
-                    <VerticalStackLayout x:Name="ArcadeList" Spacing="10" />
-                    <Button Text="{l:T Back}" Style="{StaticResource GhostButton}" Clicked="OnBackToMenuClicked" />
-                </VerticalStackLayout>
+                    <Label Grid.Row="1" Text="{l:T ArcadeIntro}" Style="{StaticResource MutedText}" />
+                    <ScrollView Grid.Row="2">
+                        <VerticalStackLayout x:Name="ArcadeList" Spacing="8" />
+                    </ScrollView>
+                    <Button Grid.Row="3" Text="{l:T Back}" Style="{StaticResource GhostButton}" Clicked="OnBackToMenuClicked" />
+                </Grid>
             </Border>
 
             <Border x:Name="StartCard" Style="{StaticResource CardBox}" VerticalOptions="Center">

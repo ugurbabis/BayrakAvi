@@ -55,10 +55,22 @@ public static class GameSettings
     {
         GameMode.Attention => $"m{HoleCount}x{Rounds}",
         GameMode.TimeAttack => $"t{HoleCount}",
-        _ => $"{HoleCount}x{Rounds}",
+        GameMode.Classic => $"{HoleCount}x{Rounds}",
+        GameMode.FakeFlag => $"f{HoleCount}x{Rounds}",
+        _ => $"{GameMode}-{HoleCount}",   // endless arcade modes: rounds do not apply
     };
 }
 
 /// <summary>Classic: as in the assignment. Attention: the flag is shown, then holes trade contents.
 /// Time Attack: as many flags as possible in 30 seconds.</summary>
-public enum GameMode { Classic, Attention, TimeAttack }
+public enum GameMode
+{
+    Classic,
+    Attention,      // the flag is shown, then holes trade contents
+    TimeAttack,     // as many flags as possible in 30 seconds
+    Match,          // pairs of flags: find matching pairs
+    SuddenDeath,    // one try per round, a miss ends the game
+    SpeedShuffle,   // Attention Test with one try; every level shuffles more and faster
+    FakeFlag,       // every hole holds a flag, all shown at first; only the player's flag scores
+    Reflex,         // lids pop open one at a time; tap while the flag is up
+}
