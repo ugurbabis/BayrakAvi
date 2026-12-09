@@ -28,7 +28,7 @@ public static class Achievements
         {
             earned.Add(FirstTry);
             if (game.HoleCount == GameEngine.HoleCounts[^1]) earned.Add(SharpEye);
-            if (mode == GameMode.Memory) earned.Add(Elephant);
+            if (mode == GameMode.Attention) earned.Add(Elephant);
         }
 
         if (game.GuessPoints > 0)

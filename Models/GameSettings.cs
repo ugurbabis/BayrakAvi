@@ -53,12 +53,12 @@ public static class GameSettings
     /// </summary>
     public static string Mode => GameMode switch
     {
-        GameMode.Memory => $"m{HoleCount}x{Rounds}",
+        GameMode.Attention => $"m{HoleCount}x{Rounds}",
         GameMode.TimeAttack => $"t{HoleCount}",
         _ => $"{HoleCount}x{Rounds}",
     };
 }
 
-/// <summary>Classic: as in the assignment. Memory: the flag is shown, then holes trade contents.
+/// <summary>Classic: as in the assignment. Attention: the flag is shown, then holes trade contents.
 /// Time Attack: as many flags as possible in 30 seconds.</summary>
-public enum GameMode { Classic, Memory, TimeAttack }
+public enum GameMode { Classic, Attention, TimeAttack }

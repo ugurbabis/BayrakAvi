@@ -88,7 +88,8 @@
                         <BoxView Grid.Column="2" HeightRequest="3" Color="{StaticResource Frame}" VerticalOptions="Center" />
                     </Grid>
                     <Label Text="{l:T Tagline}" Style="{StaticResource MutedText}" Margin="0,0,0,10" />
-                    <Button Text="{l:T Play}" Style="{StaticResource PrimaryButton}" Clicked="OnPlayClicked" />
+                    <Button Text="{l:T NormalGame}" Style="{StaticResource PrimaryButton}" Clicked="OnPlayClicked" />
+                    <Button Text="{l:T Arcade}" Style="{StaticResource PrimaryButton}" Clicked="OnArcadeClicked" />
                     <Button Text="{l:T Rules}" Style="{StaticResource GhostButton}" Clicked="OnRulesClicked" />
                     <Button Text="{l:T Settings}" Style="{StaticResource GhostButton}" Clicked="OnSettingsClicked" />
                     <Button Text="{l:T Achievements}" Style="{StaticResource GhostButton}" Clicked="OnAchievementsClicked" />
@@ -120,8 +121,6 @@
                     <c:LanguagePicker HorizontalOptions="Start" />
                     <Label Text="{l:T FlagChoice}" Style="{StaticResource Caption}" Margin="0,8,0,0" />
                     <c:FlagPicker />
-                    <Label Text="{l:T GameModeTitle}" Style="{StaticResource Caption}" Margin="0,8,0,0" />
-                    <c:ChoiceRow x:Name="ModeChoice" />
                     <Label Text="{l:T Difficulty}" Style="{StaticResource Caption}" Margin="0,8,0,0" />
                     <c:ChoiceRow x:Name="DifficultyChoice" />
                     <Label Text="{l:T RoundCount}" Style="{StaticResource Caption}" Margin="0,8,0,0" />
@@ -162,11 +161,20 @@
                 </Grid>
             </Border>
 
+            <Border x:Name="ArcadeCard" Style="{StaticResource CardBox}" VerticalOptions="Center">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="{l:T Arcade}" Style="{StaticResource Title}" />
+                    <Label Text="{l:T ArcadeIntro}" Style="{StaticResource MutedText}" />
+                    <VerticalStackLayout x:Name="ArcadeList" Spacing="10" />
+                    <Button Text="{l:T Back}" Style="{StaticResource GhostButton}" Clicked="OnBackToMenuClicked" />
+                </VerticalStackLayout>
+            </Border>
+
             <Border x:Name="StartCard" Style="{StaticResource CardBox}" VerticalOptions="Center">
                 <VerticalStackLayout Spacing="14">
                     <c:FlagView HorizontalOptions="Center" />
                     <Label Text="{l:T Ready}" Style="{StaticResource Title}" />
-                    <Label Text="{l:T Intro}" Style="{StaticResource MutedText}" />
+                    <Label x:Name="StartIntro" Style="{StaticResource MutedText}" />
                     <Label Text="{l:T Player}" Style="{StaticResource Caption}" Margin="0,8,0,0" />
                     <Entry x:Name="NameEntry" Placeholder="{l:T NamePlaceholder}" MaxLength="16" Completed="OnStartClicked" />
                     <Label x:Name="NameError" Text="{l:T NameError}" TextColor="{StaticResource Orange}" IsVisible="False" />

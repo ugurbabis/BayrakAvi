@@ -18,9 +18,7 @@ public partial class MainPage
         RoundsChoice.Setup(GameSettings.RoundOptions, GameSettings.Rounds, rounds => T.Format("RoundsOption", rounds));
         RoundsChoice.Selected += (_, rounds) => { GameSettings.Rounds = rounds!.Value; RefreshBest(); };
 
-        ModeChoice.Setup([(int)GameMode.Classic, (int)GameMode.Memory, (int)GameMode.TimeAttack], (int)GameSettings.GameMode,
-            mode => T[$"Mode_{(GameMode)mode}"]);
-        ModeChoice.Selected += (_, mode) => { GameSettings.GameMode = (GameMode)mode!.Value; RefreshBest(); };
+        foreach (var mode in ArcadeModes) ArcadeList.Add(ArcadeTile(mode));
 
         SoundSwitch.IsToggled = GameSettings.SoundOn;
     }
@@ -56,11 +54,48 @@ public partial class MainPage
 
     static string DifficultyLabel(int holes) => $"{T[holes switch { 4 => "Easy", 6 => "Medium", _ => "Hard" }]} · {holes}";
 
-    void OnPlayClicked(object? sender, EventArgs e)
+    static readonly GameMode[] ArcadeModes = [GameMode.Attention, GameMode.TimeAttack];
+
+    // Normal game: the assignment's rules.
+    void OnPlayClicked(object? sender, EventArgs e) => ShowStartCard(GameMode.Classic);
+
+    void OnArcadeClicked(object? sender, EventArgs e) => ShowCard(ArcadeCard);
+
+    /// <summary>An arcade mode button: name in large type, a line on how it plays. Tap to start.</summary>
+    Border ArcadeTile(GameMode mode)
     {
+        var text = new VerticalStackLayout { Spacing = 2 };
+        text.Add(new Label { Text = T[$"Mode_{mode}"], FontFamily = "Display", FontSize = 18 });
+        text.Add(new Label { Text = T[$"ModeDesc_{mode}"], FontSize = 13, TextColor = Res("Muted") });
+        var tile = new Border
+        {
+            Style = (Style)Application.Current!.Resources["StatBox"],
+            BackgroundColor = Res("Bg"),
+            Padding = new Thickness(14, 10),
+            Content = text,
+        };
+        tile.GestureRecognizers.Add(new TapGestureRecognizer { Command = new Command(() => ShowStartCard(mode)) });
+        SemanticProperties.SetDescription(tile, T[$"Mode_{mode}"]);
+        return tile;
+    }
+
+    void ShowStartCard(GameMode mode)
+    {
+        GameSettings.GameMode = mode;
+        RefreshBest();
+        RefreshStartIntro();
         NameEntry.Text = "";
         NameError.IsVisible = false;
         ShowCard(StartCard);
+    }
+
+    void RefreshStartIntro() =>
+        StartIntro.Text = GameSettings.GameMode == GameMode.Classic ? T["Intro"] : T[$"ModeDesc_{GameSettings.GameMode}"];
+
+    void RefreshArcade()
+    {
+        ArcadeList.Clear();
+        foreach (var mode in ArcadeModes) ArcadeList.Add(ArcadeTile(mode));
     }
 
     void OnRulesClicked(object? sender, EventArgs e) => ShowCard(RulesCard);

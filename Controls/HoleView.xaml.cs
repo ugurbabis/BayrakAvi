@@ -124,7 +124,7 @@ public partial class HoleView : ContentView
         await this.FadeToAsync(0.4, 200);
     }
 
-    /// <summary>Memory mode: opens the lid to show the flag for a moment, then closes it again.</summary>
+    /// <summary>Attention Test mode: opens the lid to show the flag for a moment, then closes it again.</summary>
     public async Task PeekAsync(int showMs)
     {
         NumberLabel.Opacity = 0;
@@ -144,7 +144,7 @@ public partial class HoleView : ContentView
         NumberLabel.Opacity = 1;
     }
 
-    /// <summary>Memory mode: frames the hole and rattles its lid while its contents trade places.</summary>
+    /// <summary>Attention Test mode: frames the hole and rattles its lid while its contents trade places.</summary>
     public async Task MarkAsync()
     {
         Mark.Opacity = 1;

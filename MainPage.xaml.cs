@@ -95,7 +95,7 @@ public partial class MainPage : ContentPage
         // Let WinUI draw the board once before anything moves: animating in the same frame the
         // result card hides left stale pieces of that card and the lids on screen.
         await Task.Delay(250);
-        if (GameSettings.GameMode == GameMode.Memory) await ShowAndSwapAsync();
+        if (GameSettings.GameMode == GameMode.Attention) await ShowAndSwapAsync();
         else await Task.WhenAll(holes.Select(hole => hole.WobbleAsync()));
         busy = false;
         RefreshStats();
@@ -106,7 +106,7 @@ public partial class MainPage : ContentPage
         if (!IsTimeAttack) await PulseAsync(GuessCard);   // remind: guess now, before the first lid
     }
 
-    /// <summary>Memory mode: shows where the flag is, then pairs of holes trade contents.</summary>
+    /// <summary>Attention Test mode: shows where the flag is, then pairs of holes trade contents.</summary>
     async Task ShowAndSwapAsync()
     {
         GuessHint.Text = T["MemoryWatch"];
@@ -317,7 +317,7 @@ public partial class MainPage : ContentPage
     void OnResultNextClicked(object? sender, EventArgs e)
     {
         if (!IsTimeAttack && roundScores.Count < GameSettings.Rounds) StartRound();
-        else OnPlayClicked(sender, e);   // next player: back to the name card
+        else ShowStartCard(GameSettings.GameMode);   // next player, same mode: back to the name card
     }
 
     // ---------- Reset / Results ----------
@@ -430,7 +430,7 @@ public partial class MainPage : ContentPage
         ticker.Stop();
     }
 
-    Border[] Cards => [MenuCard, RulesCard, SettingsCard, DevelopersCard, AchievementsCard, StartCard, ResultCard, ResultsCard];
+    Border[] Cards => [MenuCard, RulesCard, SettingsCard, DevelopersCard, AchievementsCard, ArcadeCard, StartCard, ResultCard, ResultsCard];
 
     Border? CurrentCard() => Cards.FirstOrDefault(c => c.IsVisible);
 
@@ -464,6 +464,8 @@ public partial class MainPage : ContentPage
         RefreshStats();
         RefreshBest();
         RefreshRules();
+        RefreshArcade();
+        RefreshStartIntro();
         if (Window is not null) Window.Title = T["AppName"];
     }
 

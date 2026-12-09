@@ -80,7 +80,7 @@ public sealed class GameEngine
     }
 
     /// <summary>
-    /// Memory mode: the contents of two holes trade places before the round starts,
+    /// Attention Test mode: the contents of two holes trade places before the round starts,
     /// so the flag follows if it was under one of them.
     /// </summary>
     public void Swap(int a, int b)
