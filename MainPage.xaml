@@ -88,8 +88,7 @@
                         <BoxView Grid.Column="2" HeightRequest="3" Color="{StaticResource Frame}" VerticalOptions="Center" />
                     </Grid>
                     <Label Text="{l:T Tagline}" Style="{StaticResource MutedText}" Margin="0,0,0,10" />
-                    <Button Text="{l:T NormalGame}" Style="{StaticResource PrimaryButton}" Clicked="OnPlayClicked" />
-                    <Button Text="{l:T Arcade}" Style="{StaticResource PrimaryButton}" Clicked="OnArcadeClicked" />
+                    <Button Text="{l:T Play}" Style="{StaticResource PrimaryButton}" Clicked="OnPlayClicked" />
                     <Button Text="{l:T Rules}" Style="{StaticResource GhostButton}" Clicked="OnRulesClicked" />
                     <Button Text="{l:T Settings}" Style="{StaticResource GhostButton}" Clicked="OnSettingsClicked" />
                     <Button Text="{l:T Achievements}" Style="{StaticResource GhostButton}" Clicked="OnAchievementsClicked" />
@@ -105,7 +104,6 @@
                     <Label Text="{l:T RulesOpen}" />
                     <Label Text="{l:T RulesLast}" />
                     <Label Text="{l:T RulesRounds}" />
-                    <Label Text="{l:T RulesModes}" />
                     <Label Text="{l:T RulesJokers}" />
                     <Label x:Name="RulesTableTitle" Style="{StaticResource Caption}" Margin="0,8,0,0" />
                     <FlexLayout x:Name="RulesTable" Wrap="Wrap" />
@@ -161,22 +159,11 @@
                 </Grid>
             </Border>
 
-            <Border x:Name="ArcadeCard" Style="{StaticResource CardBox}">
-                <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12">
-                    <Label Text="{l:T Arcade}" Style="{StaticResource Title}" />
-                    <Label Grid.Row="1" Text="{l:T ArcadeIntro}" Style="{StaticResource MutedText}" />
-                    <ScrollView Grid.Row="2">
-                        <VerticalStackLayout x:Name="ArcadeList" Spacing="8" />
-                    </ScrollView>
-                    <Button Grid.Row="3" Text="{l:T Back}" Style="{StaticResource GhostButton}" Clicked="OnBackToMenuClicked" />
-                </Grid>
-            </Border>
-
             <Border x:Name="StartCard" Style="{StaticResource CardBox}" VerticalOptions="Center">
                 <VerticalStackLayout Spacing="14">
                     <c:FlagView HorizontalOptions="Center" />
                     <Label Text="{l:T Ready}" Style="{StaticResource Title}" />
-                    <Label x:Name="StartIntro" Style="{StaticResource MutedText}" />
+                    <Label Text="{l:T Intro}" Style="{StaticResource MutedText}" />
                     <Label Text="{l:T Player}" Style="{StaticResource Caption}" Margin="0,8,0,0" />
                     <Entry x:Name="NameEntry" Placeholder="{l:T NamePlaceholder}" MaxLength="16" Completed="OnStartClicked" />
                     <Label x:Name="NameError" Text="{l:T NameError}" TextColor="{StaticResource Orange}" IsVisible="False" />

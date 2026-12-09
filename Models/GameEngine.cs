@@ -79,16 +79,6 @@ public sealed class GameEngine
         return FlagHole % 2 == 1;
     }
 
-    /// <summary>
-    /// Attention Test mode: the contents of two holes trade places before the round starts,
-    /// so the flag follows if it was under one of them.
-    /// </summary>
-    public void Swap(int a, int b)
-    {
-        if (TriesUsed > 0) return;
-        if (FlagHole == a) FlagHole = b;
-        else if (FlagHole == b) FlagHole = a;
-    }
 
     /// <summary>Sets or clears the guess. Ignored once a hole has been opened.</summary>
     public void SetGuess(int? hole)

@@ -7,13 +7,12 @@ namespace BayrakAvi.Models;
 public static class Achievements
 {
     public const string FirstFlag = "first_flag", FirstTry = "first_try", Oracle = "oracle", OracleStreak = "streak3",
-        SharpEye = "hard_first", Elephant = "memory", Lightning = "speed", WorldTour = "world", RecordBreaker = "record",
+        SharpEye = "hard_first", WorldTour = "world", RecordBreaker = "record",
         NoJokers = "no_joker";
 
     public static readonly string[] All =
-        [FirstFlag, FirstTry, Oracle, OracleStreak, SharpEye, Elephant, Lightning, WorldTour, RecordBreaker, NoJokers];
+        [FirstFlag, FirstTry, Oracle, OracleStreak, SharpEye, WorldTour, RecordBreaker, NoJokers];
 
-    public const int LightningScore = 300;   // Time Attack points for "Lightning"
     const int StreakLength = 3;
 
     public static bool IsUnlocked(string id) => Unlocked.Contains(id);
@@ -21,14 +20,13 @@ public static class Achievements
     public static int UnlockedCount => All.Count(IsUnlocked);
 
     /// <summary>Checks a finished round. Returns the badges unlocked just now.</summary>
-    public static List<string> AfterRound(GameEngine game, GameMode mode, string flagCode)
+    public static List<string> AfterRound(GameEngine game, string flagCode)
     {
         var earned = new List<string> { FirstFlag };
         if (game.TriesUsed == 1)
         {
             earned.Add(FirstTry);
             if (game.HoleCount == GameEngine.HoleCounts[^1]) earned.Add(SharpEye);
-            if (mode == GameMode.Attention) earned.Add(Elephant);
         }
 
         if (game.GuessPoints > 0)
@@ -50,13 +48,12 @@ public static class Achievements
         return Unlock(earned);
     }
 
-    /// <summary>Checks a finished game (all rounds, or the end of Time Attack).</summary>
-    public static List<string> AfterGame(GameMode mode, int rounds, int total, bool newRecord, bool jokersUsed)
+    /// <summary>Checks a finished game (all its rounds).</summary>
+    public static List<string> AfterGame(int rounds, bool newRecord, bool jokersUsed)
     {
         var earned = new List<string>();
         if (newRecord) earned.Add(RecordBreaker);
-        if (mode == GameMode.TimeAttack && total >= LightningScore) earned.Add(Lightning);
-        if (mode != GameMode.TimeAttack && rounds >= 3 && !jokersUsed) earned.Add(NoJokers);
+        if (rounds >= 3 && !jokersUsed) earned.Add(NoJokers);
         return Unlock(earned);
     }
 

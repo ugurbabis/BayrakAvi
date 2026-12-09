@@ -89,67 +89,32 @@ public partial class HoleView : ContentView
         }
     }
 
-    /// <summary>The flag under this hole; null = the player's flag from Settings.</summary>
-    public string? FlagCode
+    /// <summary>Rattles the lid in its hole, as if the flag is being hidden.</summary>
+    public async Task WobbleAsync()
     {
-        get => Flag.Code;
-        set => Flag.Code = value;
-    }
-
-    /// <summary>Rattles the lid in its hole, as if the flag is being hidden. Fewer ms per frame = faster.</summary>
-    public async Task WobbleAsync(int frameMs = 70)
-    {
-        await PlayHoleFrames(RattleFirst, RattleLast, frameMs);
+        await PlayHoleFrames(RattleFirst, RattleLast, 70);
         ShowHoleFrame(0);
     }
 
     /// <summary>Swings the lid open, then shows the flag rising or a puff of dust.</summary>
-    public async Task OpenAsync(bool hasFlag, int frameMs = 30)
+    public async Task OpenAsync(bool hasFlag)
     {
+        NumberLabel.Opacity = 0;
+        await PlayHoleFrames(OpenFirst, OpenLast, 30);
+
         if (!hasFlag)
         {
-            NumberLabel.Opacity = 0;
-            await PlayHoleFrames(OpenFirst, OpenLast, frameMs);
             EmptyMark.IsVisible = true;
             await Task.WhenAll(PlayDust(), EmptyMark.FadeToAsync(1, 300));
             return;
         }
-        await ShowFlagAsync(frameMs);
-        Glow.IsVisible = true;
-        await Glow.FadeToAsync(0.35, 300);
-    }
 
-    /// <summary>Opens the lid and raises the flag (this hole's <see cref="FlagCode"/>), without the glow of a find.</summary>
-    public async Task ShowFlagAsync(int frameMs = 30)
-    {
-        NumberLabel.Opacity = 0;
-        await PlayHoleFrames(OpenFirst, OpenLast, frameMs);
         Flag.TranslationY = 50;
-        Flag.IsVisible = true;
-        await Task.WhenAll(Flag.FadeToAsync(1, 150), Flag.TranslateToAsync(0, 0, (uint)(frameMs * 14), Easing.CubicOut));
-    }
-
-    /// <summary>Lowers the flag and closes the lid again.</summary>
-    public async Task CloseAsync(int frameMs = 25)
-    {
-        await Task.WhenAll(Flag.FadeToAsync(0, 120), Flag.TranslateToAsync(0, 50, 160, Easing.CubicIn));
-        Flag.IsVisible = false;
-        EmptyMark.Opacity = 0;
-        EmptyMark.IsVisible = false;
-        for (int i = OpenLast; i >= OpenFirst; i--)   // the opening, backwards
-        {
-            ShowHoleFrame(i);
-            await Task.Delay(frameMs);
-        }
-        ShowHoleFrame(0);
-        NumberLabel.Opacity = 1;
-    }
-
-    /// <summary>Lights the hole up, e.g. for a found pair.</summary>
-    public Task GlowAsync()
-    {
-        Glow.IsVisible = true;
-        return Glow.FadeToAsync(0.35, 250);
+        Flag.IsVisible = Glow.IsVisible = true;
+        await Task.WhenAll(
+            Glow.FadeToAsync(0.35, 300),
+            Flag.FadeToAsync(1, 200),
+            Flag.TranslateToAsync(0, 0, 600, Easing.SpringOut));
     }
 
     /// <summary>Joker: opens an empty hole and greys it out; it is out of the round.</summary>
@@ -157,22 +122,6 @@ public partial class HoleView : ContentView
     {
         await OpenAsync(false);
         await this.FadeToAsync(0.4, 200);
-    }
-
-    /// <summary>Shows the flag for a moment, then closes the lid again.</summary>
-    public async Task PeekAsync(int showMs)
-    {
-        await ShowFlagAsync();
-        await Task.Delay(showMs);
-        await CloseAsync();
-    }
-
-    /// <summary>Frames the hole and rattles its lid while its contents trade places.</summary>
-    public async Task MarkAsync(int frameMs = 70)
-    {
-        Mark.Opacity = 1;
-        await WobbleAsync(frameMs);
-        Mark.Opacity = 0;
     }
 
     async Task PlayDust()
@@ -192,10 +141,8 @@ public partial class HoleView : ContentView
         Opacity = 1;
         foreach (var frame in dustFrames) frame.Opacity = 0;
         NumberLabel.Opacity = 1;
-        Mark.Opacity = 0;
         Glow.Opacity = Flag.Opacity = EmptyMark.Opacity = 0;
         // Collapse them too: on Windows, views left at opacity 0 briefly showed up as stray pieces.
         Glow.IsVisible = Flag.IsVisible = EmptyMark.IsVisible = false;
-        Flag.Code = null;
     }
 }

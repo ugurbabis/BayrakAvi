@@ -18,7 +18,6 @@ public partial class MainPage : ContentPage
 
     string player = "";
     bool busy;                                  // an animation is running: taps are ignored
-    bool gameOver;                              // an endless or one-shot arcade game has ended
     bool removeJokerLeft, hintJokerLeft;        // each joker once per player's game
     bool jokersUsedThisGame;
     bool? hintOdd;                              // the hint joker's answer this round, shown under the jokers
@@ -32,7 +31,7 @@ public partial class MainPage : ContentPage
 
         ticker = Dispatcher.CreateTimer();
         ticker.Interval = TimeSpan.FromMilliseconds(100);
-        ticker.Tick += (_, _) => OnTick();
+        ticker.Tick += (_, _) => TimeLabel.Text = $"{clock.Elapsed.TotalSeconds:0.0}";
 
         GuessChips.Selected += (_, hole) => { game.SetGuess(hole); RefreshStats(); };
         SetUpMenus();
@@ -56,51 +55,20 @@ public partial class MainPage : ContentPage
 
         roundScores.Clear();
         clock.Reset();
-        gameOver = false;
         removeJokerLeft = hintJokerLeft = true;
         jokersUsedThisGame = false;
-        TimeLabel.Text = IsTimeAttack ? $"{GameSettings.TimeAttackSeconds:0.0}" : "0.0";
-        gameId++;
+        TimeLabel.Text = "0.0";
         StartRound();
-    }
-
-    static GameMode Mode => GameSettings.GameMode;
-    static bool IsTimeAttack => Mode == GameMode.TimeAttack;
-    /// <summary>Modes where a found flag starts the next round at once, until time or the one try runs out.</summary>
-    static bool IsEndless => Mode is GameMode.TimeAttack or GameMode.SuddenDeath or GameMode.SpeedShuffle;
-    /// <summary>One try per round: a miss ends the game.</summary>
-    static bool IsOneTry => Mode is GameMode.SuddenDeath or GameMode.SpeedShuffle;
-    /// <summary>Modes with their own board rules, not the hidden-flag engine.</summary>
-    static bool IsOwnBoard => Mode is GameMode.Match or GameMode.Reflex;
-
-    void OnTick()
-    {
-        if (!IsTimeAttack)
-        {
-            TimeLabel.Text = $"{clock.Elapsed.TotalSeconds:0.0}";
-            return;
-        }
-        double left = Math.Max(0, GameSettings.TimeAttackSeconds - clock.Elapsed.TotalSeconds);
-        TimeLabel.Text = $"{left:0.0}";
-        if (left <= 0 && !gameOver) _ = EndTimeAttackAsync();
     }
 
     async void StartRound()
     {
-        if (IsOwnBoard)
-        {
-            StartOwnBoardGame();
-            return;
-        }
         game.NewRound(GameSettings.HoleCount);
         if (holes.Length != game.HoleCount) BuildBoard(game.HoleCount);
         foreach (var hole in holes) hole.Reset();
         hintOdd = null;
-        PlayerLabel.Text = IsTimeAttack ? $"{player} · {T.Format("FlagsFound", roundScores.Count)}"
-            : IsOneTry ? $"{player} · {T.Format("Level", roundScores.Count + 1)}"
-            : GameSettings.Rounds > 1 ? $"{player} · {T.Format("RoundOf", roundScores.Count + 1, GameSettings.Rounds)}"
+        PlayerLabel.Text = GameSettings.Rounds > 1 ? $"{player} · {T.Format("RoundOf", roundScores.Count + 1, GameSettings.Rounds)}"
             : player;
-        GuessCard.IsVisible = Mode is GameMode.Classic or GameMode.Attention;   // guess and jokers only there
         RefreshStats();
         ShowCard(null);
 
@@ -109,51 +77,16 @@ public partial class MainPage : ContentPage
         // Let WinUI draw the board once before anything moves: animating in the same frame the
         // result card hides left stale pieces of that card and the lids on screen.
         await Task.Delay(250);
-        switch (Mode)
-        {
-            case GameMode.Attention: await ShowAndSwapAsync(); break;
-            case GameMode.SpeedShuffle: await ShowAndSwapAsync(roundScores.Count); break;
-            case GameMode.FakeFlag: await ShowDecoysAsync(); break;
-            default: await Task.WhenAll(holes.Select(hole => hole.WobbleAsync())); break;
-        }
+        await Task.WhenAll(holes.Select(hole => hole.WobbleAsync()));
         busy = false;
         RefreshStats();
-        if (gameOver) return;   // Time Attack ended during the animation
 
         ticker.Start();
         if (CurrentCard() is null) clock.Start();   // not if the results list was opened meanwhile
-        if (GuessCard.IsVisible) await PulseAsync(GuessCard);   // remind: guess now, before the first lid
+        await PulseAsync(GuessCard);   // remind: guess now, before the first lid
     }
 
-    /// <summary>
-    /// Attention Test: shows where the flag is, then pairs of holes trade contents.
-    /// With a level (Speed Shuffle) every level adds a swap and makes them faster.
-    /// </summary>
-    async Task ShowAndSwapAsync(int level = 0)
-    {
-        GuessHint.Text = T["MemoryWatch"];
-        await holes[game.FlagHole - 1].PeekAsync(900);
-        int swaps = game.HoleCount switch { 4 => 3, 6 => 4, _ => 5 } + level;
-        int frameMs = Math.Max(20, 70 - 6 * level), pauseMs = Math.Max(20, 150 - 15 * level);
-        for (int i = 0; i < swaps; i++)
-        {
-            int a = Random.Shared.Next(1, game.HoleCount + 1), b;
-            do b = Random.Shared.Next(1, game.HoleCount + 1); while (b == a);
-            game.Swap(a, b);
-            Sfx.Play("shuffle");
-            await Task.WhenAll(holes[a - 1].MarkAsync(frameMs), holes[b - 1].MarkAsync(frameMs));
-            await Task.Delay(pauseMs);
-        }
-    }
-
-    void OnHoleTapped(object? sender, EventArgs e) => TapHole((HoleView)sender!);
-
-    void TapHole(HoleView hole)
-    {
-        if (Mode == GameMode.Match) _ = OpenMatchHoleAsync(hole);
-        else if (Mode == GameMode.Reflex) ReflexTap(hole);
-        else _ = OpenHoleAsync(hole);
-    }
+    void OnHoleTapped(object? sender, EventArgs e) => _ = OpenHoleAsync((HoleView)sender!);
 
     async Task OpenHoleAsync(HoleView hole)
     {
@@ -161,24 +94,11 @@ public partial class MainPage : ContentPage
 
         busy = true;
         bool found = game.Open(hole.Number);
-        if (found && !IsEndless) clock.Stop();
+        if (found) clock.Stop();
         RefreshStats();
         Sfx.Play("open");
-        if (!found && Mode == GameMode.FakeFlag) await hole.ShowFlagAsync();   // a look-alike flag, not the player's
-        else await hole.OpenAsync(found);
+        await hole.OpenAsync(found);
 
-        if (found && IsEndless)
-        {
-            await NextQuickRoundAsync();
-            return;
-        }
-        if (!found && IsOneTry)
-        {
-            Sfx.Play("empty");
-            await holes[game.FlagHole - 1].OpenAsync(true);   // show where it was
-            await EndArcadeGameAsync(T["GameOver"], T.Format("Survived", roundScores.Count));
-            return;
-        }
         if (found)
         {
             await FinishRoundAsync();
@@ -203,7 +123,7 @@ public partial class MainPage : ContentPage
         roundScores.Add(game.Score);
         bool lastRound = roundScores.Count == GameSettings.Rounds;
         bool newRecord = false;
-        var earned = Achievements.AfterRound(game, GameSettings.GameMode, GameSettings.FlagCode);
+        var earned = Achievements.AfterRound(game, GameSettings.FlagCode);
 
         if (lastRound)
         {
@@ -211,44 +131,11 @@ public partial class MainPage : ContentPage
             results.Add(result);
             newRecord = BestScore.TrySave(GameSettings.Mode, result);
             RefreshBest();
-            earned.AddRange(Achievements.AfterGame(GameSettings.GameMode, GameSettings.Rounds, result.Score, newRecord, jokersUsedThisGame));
+            earned.AddRange(Achievements.AfterGame(GameSettings.Rounds, newRecord, jokersUsedThisGame));
         }
 
         FillResultCard(lastRound, newRecord);
         await Task.Delay(1400);   // let the flag rise first
-        await ShowResultCardAsync(newRecord, earned);
-    }
-
-    /// <summary>Endless modes: a found flag scores and the next round starts at once.</summary>
-    async Task NextQuickRoundAsync()
-    {
-        roundScores.Add(game.Score);
-        ShowToasts(Achievements.AfterRound(game, GameSettings.GameMode, GameSettings.FlagCode));
-        await Task.Delay(500);
-        busy = false;
-        if (!gameOver) StartRound();
-    }
-
-    Task EndTimeAttackAsync()
-    {
-        TimeLabel.Text = "0.0";
-        return EndArcadeGameAsync(T["TimeUp"], T.Format("FlagsFound", roundScores.Count));
-    }
-
-    /// <summary>Ends an arcade game that has no fixed number of rounds: saves it and shows its result.</summary>
-    async Task EndArcadeGameAsync(string title, string detail)
-    {
-        gameOver = true;
-        StopClock();
-        var time = IsTimeAttack ? TimeSpan.FromSeconds(GameSettings.TimeAttackSeconds) : clock.Elapsed;
-        var result = new PlayerResult(player, roundScores.Sum(), time);
-        results.Add(result);
-        bool newRecord = BestScore.TrySave(GameSettings.Mode, result);
-        RefreshBest();
-        var earned = Achievements.AfterGame(Mode, 1, result.Score, newRecord, jokersUsed: false);
-
-        FillArcadeCard(title, detail, newRecord);
-        await Task.Delay(700);
         await ShowResultCardAsync(newRecord, earned);
     }
 
@@ -336,28 +223,10 @@ public partial class MainPage : ContentPage
         ResultNextButton.Text = T[lastRound ? "NextPlayer" : "NextRound"];
     }
 
-    void FillArcadeCard(string title, string detail, bool newRecord)
-    {
-        int total = roundScores.Sum();
-        ResultTitle.Text = title;
-        ResultDetail.Text = detail;
-        ResultScore.Text = total.ToString();
-        ResultScore.TextColor = Res("Accent");
-        ResultBadge.BackgroundColor = Res("Accent");
-        ResultBadgeIcon.Text = "✓";
-        RoundInfo.IsVisible = false;
-
-        var best = BestScore.Get(GameSettings.Mode);
-        ResultBestBadge.IsVisible = best is not null;
-        ResultTrophy.IsVisible = newRecord;
-        ResultBest.Text = newRecord ? T["NewRecord"] : $"{T["Record"]} {best?.Score} · {best?.Name}";
-        ResultNextButton.Text = T["NextPlayer"];
-    }
-
     void OnResultNextClicked(object? sender, EventArgs e)
     {
-        if (!gameOver && roundScores.Count < GameSettings.Rounds) StartRound();
-        else ShowStartCard(GameSettings.GameMode);   // next player, same mode: back to the name card
+        if (roundScores.Count < GameSettings.Rounds) StartRound();
+        else OnPlayClicked(sender, e);   // next player: back to the name card
     }
 
     // ---------- Reset / Results ----------
@@ -393,7 +262,7 @@ public partial class MainPage : ContentPage
     bool TryOpenHole(int n)
     {
         if (CurrentCard() is not null || n > holes.Length) return false;
-        TapHole(holes[n - 1]);
+        _ = OpenHoleAsync(holes[n - 1]);
         return true;
     }
 
@@ -412,9 +281,9 @@ public partial class MainPage : ContentPage
     /// <summary>Creates the holes (2x2, 3x2 or 3x3) and the matching guess chips.</summary>
     void BuildBoard(int count)
     {
-        int columns = count switch { 4 => 2, 8 => 4, _ => 3 };
+        int columns = count == 4 ? 2 : 3;
         int rows = (count + columns - 1) / columns;
-        double diameter = count switch { 4 => 132, 6 => 112, 8 => 80, _ => 96 };
+        double diameter = count switch { 4 => 132, 6 => 112, _ => 96 };
 
         HolesGrid.Clear();
         HolesGrid.ColumnDefinitions.Clear();
@@ -434,11 +303,6 @@ public partial class MainPage : ContentPage
 
     void RefreshStats()
     {
-        if (IsOwnBoard)
-        {
-            RefreshOwnBoardStats();
-            return;
-        }
         // PRIZE: what opening a lid now would bring; "±50" reminds that a guess is riding on it.
         int points = game.IsOver ? game.Score : game.NextTryPoints;
         bool guessPending = game.Guess is not null && !game.IsOver;
@@ -475,7 +339,7 @@ public partial class MainPage : ContentPage
         ticker.Stop();
     }
 
-    Border[] Cards => [MenuCard, RulesCard, SettingsCard, DevelopersCard, AchievementsCard, ArcadeCard, StartCard, ResultCard, ResultsCard];
+    Border[] Cards => [MenuCard, RulesCard, SettingsCard, DevelopersCard, AchievementsCard, StartCard, ResultCard, ResultsCard];
 
     Border? CurrentCard() => Cards.FirstOrDefault(c => c.IsVisible);
 
@@ -509,8 +373,6 @@ public partial class MainPage : ContentPage
         RefreshStats();
         RefreshBest();
         RefreshRules();
-        RefreshArcade();
-        RefreshStartIntro();
         if (Window is not null) Window.Title = T["AppName"];
     }
 

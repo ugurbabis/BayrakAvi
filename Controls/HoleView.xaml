@@ -24,10 +24,6 @@
         <!-- dust_00 .. dust_09 for an empty hole, filled in code -->
         <Grid x:Name="DustFrames" InputTransparent="True" />
 
-        <!-- Frame that marks a hole in Memory mode while its contents trade places -->
-        <Border x:Name="Mark" StrokeShape="RoundRectangle 0" StrokeThickness="3" Stroke="{StaticResource Accent}"
-                Background="Transparent" Opacity="0" InputTransparent="True" />
-
         <!-- The number sits on the closed lid's top face (art rows 31 to 43 of 52). -->
         <Grid RowDefinitions="31*,12*,9*" InputTransparent="True">
             <Label x:Name="NumberLabel" Grid.Row="1" FontFamily="Display" TextColor="{StaticResource Text}"
