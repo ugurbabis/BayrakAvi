@@ -30,7 +30,8 @@ Joker kullanıldıktan sonra o turda tahmin yapılamaz; önceden yapılan tahmin
 
 | Tuş | Ne yapar |
 |---|---|
-| Ok tuşları, Tab | Butonlar ve bayraklar arasında gezinir (her kart açılınca ilk butonu seçili gelir) |
+| Yukarı / Aşağı | Ekrandaki butonlar ve bayraklar arasında sırayla gezinir; döngüdür: en alttayken aşağı basınca en üste, en üstteyken yukarı basınca en alta döner (her kart açılınca ilk butonu seçili gelir) |
+| Sol / Sağ, Tab | Aynı satırdaki butonlar arasında gezinir |
 | Enter, Space | Seçili butona basar, seçili bayrağı seçer |
 | 1–9 | Kapak açar |
 | Shift + 1–9 | O kapağı tahmin eder (tekrar basınca tahmin kalkar) |
