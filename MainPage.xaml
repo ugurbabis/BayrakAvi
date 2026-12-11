@@ -244,7 +244,7 @@
                         <CollectionView.ItemTemplate>
                             <DataTemplate x:DataType="m:LeaderboardRow">
                                 <Border Style="{StaticResource StatBox}" BackgroundColor="{StaticResource Bg}" Padding="14,10" Margin="0,0,0,8">
-                                    <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="10">
+                                    <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto" ColumnSpacing="10">
                                         <Grid WidthRequest="28" HeightRequest="28" VerticalOptions="Center">
                                             <Border StrokeShape="RoundRectangle 0" StrokeThickness="0" BackgroundColor="{Binding Medal}"
                                                     WidthRequest="10" HeightRequest="10" />
@@ -261,6 +261,12 @@
                                         </VerticalStackLayout>
                                         <Label Grid.Column="3" Text="{Binding Score}" FontFamily="Display" FontSize="18"
                                                VerticalOptions="Center" />
+                                        <!-- deletes this player everywhere, after asking -->
+                                        <Button Grid.Column="4" Text="✕" CommandParameter="{Binding Name}" Clicked="OnDeletePlayerClicked"
+                                                BackgroundColor="Transparent" TextColor="{StaticResource Muted}" BorderWidth="0"
+                                                WidthRequest="32" HeightRequest="32" MinimumWidthRequest="32" MinimumHeightRequest="32" Padding="0"
+                                                VerticalOptions="Center" ToolTipProperties.Text="{l:T DeletePlayer}"
+                                                SemanticProperties.Description="{l:T DeletePlayer}" />
                                     </Grid>
                                 </Border>
                             </DataTemplate>

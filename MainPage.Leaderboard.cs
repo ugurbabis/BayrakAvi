@@ -42,6 +42,20 @@ public partial class MainPage
         LeaderboardList.ItemsSource = LeaderboardRow.From(Leaderboard.All, mode);
     }
 
+    /// <summary>The ✕ on a row: deletes that player's games (every mode) and badges for good, after asking.</summary>
+    async void OnDeletePlayerClicked(object? sender, EventArgs e)
+    {
+        if (sender is not Button { CommandParameter: string name }) return;
+        if (!await DisplayAlertAsync(T["DeletePlayer"], T.Format("DeletePlayerQuestion", name), T["Delete"], T["Cancel"]))
+            return;
+
+        Leaderboard.RemovePlayer(name);
+        Achievements.ForgetPlayer(name);
+        if (Ranking.SamePlayer(GameSettings.LastPlayer, name)) GameSettings.LastPlayer = "";
+        RefreshBest();
+        FillLeaderboard();
+    }
+
     void OnCloseLeaderboardClicked(object? sender, EventArgs e)
     {
         ShowCard(cardBeforeLeaderboard);

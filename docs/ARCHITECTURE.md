@@ -36,7 +36,7 @@ Kurallar MAUI'ye bağlı değildir. Bu yüzden `BayrakAvi.Tests` onları pencere
 | `MainPage.Round.cs` | Tur akışı: isim → karıştırma → tahmin → kapak açma → bayrak bulundu. Jokerler. |
 | `MainPage.Board.cs` | Delikleri dizme ve üstteki göstergeleri (ödül, deneme, rekor) güncelleme. |
 | `MainPage.Results.cs` | Sonuç kartı ve başarım bildirimi. |
-| `MainPage.Leaderboard.cs` | Liderlik tablosu kartı (zorluk ve tur filtreli, dönen kupa) ve Sıfırla. |
+| `MainPage.Leaderboard.cs` | Liderlik tablosu kartı (zorluk ve tur filtreli, dönen kupa), satırdaki ✕ ile tek oyuncuyu silme ve Sıfırla. |
 | `MainPage.Menus.cs` | Menü, Kurallar, Ayarlar, Başarımlar, Geliştiriciler kartları. |
 | `Platforms/Windows/MainPage.Windows.cs` | Klavye: 1-9 kapak açar, Esc geri döner. |
 | `Controls/` | Yeniden kullanılan görünümler: `HoleView` (kapak), `FlagView` (dalgalanan bayrak), `ChoiceRow`, `FlagPicker` (oyun öncesi bayrak seçimi), `FlagBadge` (liderlik satırındaki küçük bayrak), `LanguagePicker`, `SpriteView`. |
@@ -95,7 +95,7 @@ Puan = deneme puanı (1. deneme 100, son deneme 25) ± 50 tahmin bonusu.
 Tek sınıf, ama her dosyanın bir görevi var (`partial class`). Tur akışı, tahta, sonuçlar ve menüler ayrı okunur.
 
 **Veriler nerede saklanıyor?**
-MAUI `Preferences` ile cihazda, `Services/` içindeki sınıflarda. Liderlik tablosu JSON olarak saklanır ve uygulama kapansa da kalır; yalnızca Sıfırla veya Rekorları Sıfırla siler.
+MAUI `Preferences` ile cihazda, `Services/` içindeki sınıflarda. Liderlik tablosu JSON olarak saklanır ve uygulama kapansa da kalır; yalnızca Sıfırla veya Rekorları Sıfırla siler. Liderlik tablosundaki ✕ tek bir oyuncuyu siler: bütün modlardaki oyunları (`Leaderboard.RemovePlayer`) ve başarımları (`Achievements.ForgetPlayer`), onay sorulduktan sonra.
 
 **Aynı isimle girince ne oluyor?**
 İsim bir hesaptır. `Ranking.NameKey` ismi boşlukları sadeleştirip küçük harfe çevirir; I, ı, İ ve i aynı harf sayılır. Böylece "İsmail", "ISMAIL" ve "ismail" aynı oyuncudur. Oyuncunun oyunları liderlik tablosunda, başarımları ve tahmin serisi de kendi anahtarlarında (`achievements_ismail` gibi) devam eder. Tabloda her oyuncu en iyi oyunuyla bir kez görünür.

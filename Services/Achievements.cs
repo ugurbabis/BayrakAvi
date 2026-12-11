@@ -32,6 +32,16 @@ public static class Achievements
     public static List<string> AfterGame(string player, int rounds, bool newRecord, bool jokersUsed) =>
         Unlock(player, AchievementRules.ForGame(rounds, newRecord, jokersUsed));
 
+    /// <summary>Deletes the progress of one player (deleted from the leaderboard).</summary>
+    public static void ForgetPlayer(string player)
+    {
+        string name = Ranking.NameKey(player);
+        foreach (string what in new[] { "achievements", "flags_found", "guess_streak" })
+            Preferences.Default.Remove($"{what}_{name}");
+        var players = ReadSet("players");
+        if (players.Remove(name)) WriteSet("players", players);
+    }
+
     /// <summary>Deletes the progress of every player (with Reset).</summary>
     public static void ForgetAllPlayers()
     {

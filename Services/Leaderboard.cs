@@ -30,6 +30,13 @@ public static class Leaderboard
         return newRecord;
     }
 
+    /// <summary>Deletes every game of one player, in every mode (name rules: <see cref="Ranking.SamePlayer"/>).</summary>
+    public static void RemovePlayer(string name)
+    {
+        cache = [.. All.Where(r => !Ranking.SamePlayer(r.Name, name))];
+        Save();
+    }
+
     /// <summary>Deletes every game and record (also those kept from older versions).</summary>
     public static void Clear()
     {
