@@ -3,8 +3,10 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
 
-    <!-- Pixel night: black page, white frames, one green accent. 60: Bg. 30: white frames and stone greys
-         (the pixel art in Resources/Images). 10: Accent (primary buttons, selections, record). -->
+    <!-- Pixel night: black page, white frames, one accent colour. 60: Bg. 30: white frames and stone greys
+         (the pixel art in Resources/Images). 10: Accent (primary buttons, selections, record).
+         Accent, AccentSoft and OnAccent are replaced at start by Services/ColorTheme.cs (one of five schemes,
+         picked at random), so XAML uses them as DynamicResource. The values here are the green scheme. -->
     <Color x:Key="Bg">#000000</Color>
     <Color x:Key="Overlay">#E0000000</Color>
 
@@ -91,8 +93,8 @@
     </Style>
 
     <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
-        <Setter Property="BackgroundColor" Value="{StaticResource Accent}" />
-        <Setter Property="TextColor" Value="{StaticResource OnAccent}" />
+        <Setter Property="BackgroundColor" Value="{DynamicResource Accent}" />
+        <Setter Property="TextColor" Value="{DynamicResource OnAccent}" />
     </Style>
 
     <Style x:Key="GhostButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">

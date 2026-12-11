@@ -23,8 +23,8 @@
                         <Label x:Name="PlayerLabel" Text="-" FontFamily="Display" FontSize="22" />
                     </VerticalStackLayout>
                     <Border Grid.Column="1" VerticalOptions="Center" Padding="12,6" StrokeShape="RoundRectangle 0" StrokeThickness="2"
-                            BackgroundColor="{StaticResource AccentSoft}" Stroke="{StaticResource Accent}">
-                        <Label x:Name="BestLabel" FontSize="13" FontFamily="Display" TextColor="{StaticResource Accent}" />
+                            BackgroundColor="{DynamicResource AccentSoft}" Stroke="{DynamicResource Accent}">
+                        <Label x:Name="BestLabel" FontSize="13" FontFamily="Display" TextColor="{DynamicResource Accent}" />
                     </Border>
                 </Grid>
 
@@ -130,7 +130,7 @@
                     </Grid>
                     <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
                         <Label Text="{l:T Sound}" VerticalOptions="Center" />
-                        <Switch x:Name="SoundSwitch" Grid.Column="1" OnColor="{StaticResource Accent}" Toggled="OnSoundToggled" />
+                        <Switch x:Name="SoundSwitch" Grid.Column="1" OnColor="{DynamicResource Accent}" Toggled="OnSoundToggled" />
                     </Grid>
                     <Label Text="{l:T Record}" Style="{StaticResource Caption}" Margin="0,8,0,0" />
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
@@ -174,7 +174,7 @@
                            TextChanged="OnNameChanged" />
                     <Label x:Name="NameError" Text="{l:T NameError}" TextColor="{StaticResource Orange}" IsVisible="False" />
                     <!-- a known name: "welcome back", that player's games and badges go on -->
-                    <Label x:Name="NameInfo" TextColor="{StaticResource Accent}" IsVisible="False" />
+                    <Label x:Name="NameInfo" TextColor="{DynamicResource Accent}" IsVisible="False" />
                     <Button Text="{l:T Next}" Style="{StaticResource PrimaryButton}" Clicked="OnStartClicked" />
                     <Button Text="{l:T Back}" Style="{StaticResource GhostButton}" Clicked="OnBackToMenuClicked" />
                 </VerticalStackLayout>
@@ -198,7 +198,7 @@
                         <c:FlagView x:Name="ResultFlag" />
                         <Border x:Name="ResultBadge" WidthRequest="34" HeightRequest="34" StrokeShape="RoundRectangle 0"
                                 StrokeThickness="0" HorizontalOptions="End" VerticalOptions="End" Margin="0,0,-6,6">
-                            <Label x:Name="ResultBadgeIcon" TextColor="{StaticResource OnAccent}" FontFamily="Display"
+                            <Label x:Name="ResultBadgeIcon" TextColor="{DynamicResource OnAccent}" FontFamily="Display"
                                    HorizontalOptions="Center" VerticalOptions="Center" />
                         </Border>
                     </Grid>
@@ -210,8 +210,8 @@
                     <c:SpriteView x:Name="ResultTrophy" WidthRequest="80" HeightRequest="80" HorizontalOptions="Center"
                                   IsVisible="False" SemanticProperties.Description="{l:T NewRecordTrophy}" />
                     <Border x:Name="ResultBestBadge" Padding="12,4" StrokeShape="RoundRectangle 0" StrokeThickness="0"
-                            HorizontalOptions="Center" BackgroundColor="{StaticResource Accent}">
-                        <Label x:Name="ResultBest" TextColor="{StaticResource OnAccent}" FontSize="13" FontFamily="Display" />
+                            HorizontalOptions="Center" BackgroundColor="{DynamicResource Accent}">
+                        <Label x:Name="ResultBest" TextColor="{DynamicResource OnAccent}" FontSize="13" FontFamily="Display" />
                     </Border>
                     <Button x:Name="ResultNextButton" Style="{StaticResource PrimaryButton}" Clicked="OnResultNextClicked" Margin="0,10,0,0" />
                     <Button Text="{l:T MainMenu}" Style="{StaticResource GhostButton}" Clicked="OnBackToMenuClicked" />
@@ -290,7 +290,7 @@
             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
                 <Image Source="trophy_00.png" WidthRequest="40" HeightRequest="40" />
                 <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
-                    <Label Text="{l:T AchievementUnlocked}" Style="{StaticResource Caption}" TextColor="{StaticResource Accent}" />
+                    <Label Text="{l:T AchievementUnlocked}" Style="{StaticResource Caption}" TextColor="{DynamicResource Accent}" />
                     <Label x:Name="AchievementToastName" FontFamily="Display" FontSize="17" />
                 </VerticalStackLayout>
             </Grid>

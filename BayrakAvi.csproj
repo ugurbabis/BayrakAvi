@@ -2,7 +2,7 @@
 
 	<PropertyGroup>
 		<!-- The unit tests live in their own project inside this folder; keep their files out of the app. -->
-		<DefaultItemExcludes>$(DefaultItemExcludes);BayrakAvi.Tests\**</DefaultItemExcludes>
+		<DefaultItemExcludes>$(DefaultItemExcludes);BayrakAvi.Tests\**;Tools\celebration\**</DefaultItemExcludes>
 		<!-- Windows only for now. For Android: install the maui-android workload and add net10.0-android here. -->
 		<TargetFrameworks>net10.0-windows10.0.19041.0</TargetFrameworks>
 

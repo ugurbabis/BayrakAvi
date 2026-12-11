@@ -19,6 +19,11 @@
                HorizontalOptions="Center" VerticalOptions="End" />
         <c:FlagView x:Name="Flag" Opacity="0" IsVisible="False" HorizontalOptions="Center" VerticalOptions="End" AnchorY="1" />
 
+        <!-- The "found" burst around the rising flag: celebrate_<colour>_00 .. 29, rendered with Remotion
+             (Tools/celebration). Larger than the hole, so it spills over its neighbours; filled in code. -->
+        <Grid x:Name="CelebrationFrames" InputTransparent="True" IsVisible="False"
+              HorizontalOptions="Center" VerticalOptions="End" />
+
         <!-- dust_00 .. dust_09 for an empty hole, filled in code -->
         <Grid x:Name="DustFrames" InputTransparent="True" />
 

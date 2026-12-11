@@ -38,6 +38,8 @@ Joker kullanıldıktan sonra o turda tahmin yapılamaz; önceden yapılan tahmin
 - Oyuna başlarken, isimden sonra aranacak bayrak seçilir (7 bayrak): Türkiye, ABD, Almanya, Fransa, İtalya, Ukrayna, Japonya.
 - 4 dil: Türkçe, English, Русский, Deutsch.
 - Piksel sanat tasarımı: kapak, toz ve kupa animasyonları Blender'da çizildi; ses efektleri koddan üretildi.
+- 5 renk teması (yeşil, mavi, mor, pembe, turkuaz): uygulama her açılışta birini rastgele seçer; bütün vurgu renkleri ona göre değişir.
+- Bayrak bulununca sade bir kutlama animasyonu (halka, kıvılcımlar, parıltılar) oynar. Remotion ile üretildi (`Tools/celebration`), temanın renginde.
 
 ## Çalıştırma
 
@@ -71,7 +73,7 @@ Ayrıntılı anlatım (mülakat için): [docs/ARCHITECTURE.md](docs/ARCHITECTURE
 | `MainPage.xaml` + `MainPage.*.cs` | Ekran; görevine göre bölünmüş: `Round` (tur akışı), `Board` (tahta), `Results` (sonuç kartı), `Leaderboard` (liderlik tablosu), `Menus` (menüler) |
 | `Controls/` | Kapak, dalgalanan bayrak, seçim satırları gibi görünümler |
 | `Localization/` | 4 dildeki bütün metinler |
-| `Tools/` | Piksel sanat, Blender sprite'ları ve ses efektlerini üreten betikler |
+| `Tools/` | Piksel sanat, Blender sprite'ları ve ses efektlerini üreten betikler; `Tools/celebration` kutlama animasyonu (Remotion) |
 | `BayrakAvi.Tests/` | Birim testleri |
 
 ## Lisanslar

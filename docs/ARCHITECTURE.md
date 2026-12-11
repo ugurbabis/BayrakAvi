@@ -31,6 +31,7 @@ Kurallar MAUI'ye bağlı değildir. Bu yüzden `BayrakAvi.Tests` onları pencere
 | `Services/Leaderboard.cs` | Bütün oyunları JSON olarak cihaza yazar, uygulama kapansa da kalır. Rekor = modun birincisi. Eski sürümün rekorlarını ilk açılışta tabloya taşır. |
 | `Services/Achievements.cs` | Her oyuncunun açtığı başarımları ayrı saklar. Kararı `AchievementRules`'a sorar. |
 | `Services/Sfx.cs` | Ses efektleri (Windows'ta çalar). |
+| `Services/ColorTheme.cs` | 5 renk teması (yeşil, mavi, mor, pembe, turkuaz). Uygulama her açılışta birini rastgele seçer (bir önceki açılıştakini tekrar seçmez) ve `Accent` renklerini kaynaklara yazar. Windows'un odak çizgisi rengini `Platforms/Windows/WinAccent.cs` ayarlar. |
 | `MainPage.xaml` | Bütün ekranın düzeni: oyun alanı ve üstündeki kartlar. |
 | `MainPage.xaml.cs` | Ortak durum, açılış, hangi kartın görüneceği, klavye eylemleri. |
 | `MainPage.Round.cs` | Tur akışı: isim → karıştırma → tahmin → kapak açma → bayrak bulundu. Jokerler. |
@@ -41,7 +42,7 @@ Kurallar MAUI'ye bağlı değildir. Bu yüzden `BayrakAvi.Tests` onları pencere
 | `Platforms/Windows/MainPage.Windows.cs` | Klavye: 1-9 kapak açar, Esc geri döner. |
 | `Controls/` | Yeniden kullanılan görünümler: `HoleView` (kapak), `FlagView` (dalgalanan bayrak), `ChoiceRow`, `FlagPicker` (oyun öncesi bayrak seçimi), `FlagBadge` (liderlik satırındaki küçük bayrak), `LanguagePicker`, `SpriteView`. |
 | `Localization/` | `Loc` sınıfı ve 4 dildeki metinler. XAML'de `{l:T Anahtar}` ile kullanılır. |
-| `Tools/` | Piksel sanatı, Blender sprite'larını ve sesleri üreten Python betikleri. |
+| `Tools/` | Piksel sanatı, Blender sprite'larını ve sesleri üreten Python betikleri. `Tools/celebration`: bayrak bulununca oynayan kutlama animasyonu (Remotion, React). Her renk teması için 30 saydam PNG kare üretir. |
 
 `MainPage` tek bir sınıftır. C#'ın `partial class` özelliğiyle görevlerine göre dosyalara bölünmüştür.
 
@@ -99,6 +100,12 @@ MAUI `Preferences` ile cihazda, `Services/` içindeki sınıflarda. Liderlik tab
 
 **Aynı isimle girince ne oluyor?**
 İsim bir hesaptır. `Ranking.NameKey` ismi boşlukları sadeleştirip küçük harfe çevirir; I, ı, İ ve i aynı harf sayılır. Böylece "İsmail", "ISMAIL" ve "ismail" aynı oyuncudur. Oyuncunun oyunları liderlik tablosunda, başarımları ve tahmin serisi de kendi anahtarlarında (`achievements_ismail` gibi) devam eder. Tabloda her oyuncu en iyi oyunuyla bir kez görünür.
+
+**Renk teması nasıl değişiyor?**
+`App` açılırken `ColorTheme.Current.Apply(Resources)` çağrılır; daha hiçbir sayfa kurulmadan `Accent`, `AccentSoft` ve `OnAccent` renkleri seçilen temayla değişir. XAML bu renkleri `DynamicResource` ile okur (`StaticResource` stil yüklenirken değeri sabitlerdi). Kodda `Res("Accent")` ile okunan renkler de aynı kaynaktan gelir. Kutlama animasyonu da temanın rengindeki kareleri (`celebrate_<renk>_NN.png`) oynatır.
+
+**Bayrak bulununca ne oynuyor?**
+`HoleView.OpenAsync` kapak açılırken o temanın 30 karesini yükler, bayrak yükselirken `PlayCelebration` ile oynatır. Kareler Remotion ile çizildi (`Tools/celebration`). Animasyon deliğin dışına taşar; bu sırada delik `ZIndex = 1` ile komşu deliklerin üstüne alınır.
 
 **Dil değişince ne oluyor?**
 `Loc.Instance` dili değiştirir ve `PropertyChanged` yayar. XAML'deki metinler kendiliğinden yenilenir. Koddan yazılan metinleri `OnLanguageChanged` yeniler.

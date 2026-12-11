@@ -10,10 +10,11 @@ public partial class HoleView : ContentView
 {
     const double DesignDiameter = 132;   // the hole was laid out at this size; other sizes scale from it
     const double ArtWidth = 44, ArtHeight = 58;
-    const int RattleFirst = 1, RattleLast = 6, OpenFirst = 7, OpenLast = 18, DustCount = 10;
+    const int RattleFirst = 1, RattleLast = 6, OpenFirst = 7, OpenLast = 18, DustCount = 10, CelebrationCount = 30;
 
     readonly List<Image> holeFrames = [];
     readonly List<Image> dustFrames = [];
+    readonly List<Image> celebrationFrames = [];   // made only when this hole first holds the flag
     int shownHoleFrame;
 
     public static readonly BindableProperty NumberProperty = BindableProperty.Create(
@@ -68,6 +69,10 @@ public partial class HoleView : ContentView
         EmptyMark.Margin = new Thickness(0, 0, 0, pit - 4 * k);
         Flag.Scale = k;
         Flag.Margin = new Thickness(20 * k, 0, 0, pit);
+        // centred on the middle of the risen flag (112 px tall at design size)
+        double burst = w * 2.3;
+        CelebrationFrames.WidthRequest = CelebrationFrames.HeightRequest = burst;
+        CelebrationFrames.Margin = new Thickness(-burst, 0, -burst, pit + 56 * k - burst / 2);
     }
 
     void ShowHoleFrame(int index)
@@ -97,6 +102,7 @@ public partial class HoleView : ContentView
     public async Task OpenAsync(bool hasFlag)
     {
         NumberLabel.Opacity = 0;
+        if (hasFlag) LoadCelebration();   // the images load while the lid swings open
         await PlayHoleFrames(OpenFirst, OpenLast, 30);
 
         if (!hasFlag)
@@ -110,7 +116,8 @@ public partial class HoleView : ContentView
         Flag.IsVisible = true;
         await Task.WhenAll(
             Flag.FadeToAsync(1, 200),
-            Flag.TranslateToAsync(0, 0, 600, Easing.SpringOut));
+            Flag.TranslateToAsync(0, 0, 600, Easing.SpringOut),
+            PlayCelebration());
     }
 
     /// <summary>Joker: opens an empty hole and greys it out; it is out of the round.</summary>
@@ -118,6 +125,29 @@ public partial class HoleView : ContentView
     {
         await OpenAsync(false);
         await this.FadeToAsync(0.4, 200);
+    }
+
+    void LoadCelebration()
+    {
+        if (celebrationFrames.Count > 0) return;
+        string colour = Services.ColorTheme.Current.Key;
+        for (int i = 0; i < CelebrationCount; i++)
+            celebrationFrames.Add(AddFrame(CelebrationFrames, $"celebrate_{colour}_{i:00}.png", visible: false));
+    }
+
+    /// <summary>The burst: one second, 30 frames, drawn above the neighbouring holes.</summary>
+    async Task PlayCelebration()
+    {
+        ZIndex = 1;
+        CelebrationFrames.IsVisible = true;
+        foreach (var frame in celebrationFrames)
+        {
+            frame.Opacity = 1;
+            await Task.Delay(33);
+            frame.Opacity = 0;
+        }
+        CelebrationFrames.IsVisible = false;
+        ZIndex = 0;
     }
 
     async Task PlayDust()

@@ -6,7 +6,7 @@
     xmlns:local="using:BayrakAvi.WinUI">
 
     <!-- WinUI paints focus lines (e.g. under a text box) in the Windows accent colour, which differs on
-         every PC (red, blue...). Inside this app the accent is the game's green. -->
+         every PC (red, blue...). These are the defaults; WinAccent.cs replaces them with this run's colour scheme. -->
     <maui:MauiWinUIApplication.Resources>
         <ResourceDictionary>
             <Color x:Key="SystemAccentColor">#4CC44C</Color>
