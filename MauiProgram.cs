@@ -19,10 +19,10 @@ public static class MauiProgram
 
 #if WINDOWS
 		// The taskbar and the title bar show the window's icon. An app run from its folder (not installed
-		// from the Store) has to set it itself; appicon.ico is made from Resources/AppIcon/appicon.png.
+		// from the Store) has to set it itself. logo.ico: Platforms/Windows/logo.ico, from Resources/AppIcon/appicon.png.
 		builder.ConfigureLifecycleEvents(events => events.AddWindows(windows => windows.OnWindowCreated(window =>
 		{
-			string icon = Path.Combine(AppContext.BaseDirectory, "appicon.ico");
+			string icon = Path.Combine(AppContext.BaseDirectory, "logo.ico");
 			if (File.Exists(icon)) window.AppWindow.SetIcon(icon);
 		})));
 #endif

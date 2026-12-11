@@ -46,6 +46,10 @@
 		<!-- App Icon -->
 		<!-- Logo: a magnifying glass over the Turkish flag (picked from AI-made drafts, cropped to a square) -->
 		<MauiIcon Include="Resources\AppIcon\appicon.png" />
+		<!-- Windows: the same logo as a multi-size .ico (16-256 px) for the taskbar, title bar and the Desktop
+		     shortcut. The icon MAUI makes has only 64 px, which looks blurry at taskbar size. -->
+		<Content Include="Platforms\Windows\logo.ico" Link="logo.ico" CopyToOutputDirectory="PreserveNewest"
+		         Condition="'$(TargetPlatformIdentifier)' == 'windows'" />
 
 		<!-- Splash Screen -->
 		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#000000" BaseSize="128,128" />
