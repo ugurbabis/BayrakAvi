@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-	<!-- Unit tests for the game rules. The rules (Models/GameEngine.cs, Models/RecordRules.cs) use no MAUI
+	<!-- Unit tests for the game rules. The rules (Models/GameEngine.cs, GameSession.cs, RecordRules.cs, AchievementRules.cs) use no MAUI
 	     types, so they are compiled in here directly and the tests run without Windows or a window. -->
 	<PropertyGroup>
 		<TargetFramework>net10.0</TargetFramework>
@@ -13,6 +13,8 @@
 		<Using Include="Xunit" />
 		<Compile Include="..\Models\GameEngine.cs" Link="Models\GameEngine.cs" />
 		<Compile Include="..\Models\RecordRules.cs" Link="Models\RecordRules.cs" />
+		<Compile Include="..\Models\GameSession.cs" Link="Models\GameSession.cs" />
+		<Compile Include="..\Models\AchievementRules.cs" Link="Models\AchievementRules.cs" />
 	</ItemGroup>
 
 	<ItemGroup>

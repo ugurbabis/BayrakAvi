@@ -53,7 +53,7 @@ dotnet run --project BayrakAvi.csproj -f net10.0-windows10.0.19041.0
 
 ## Testler
 
-Oyun kuralları (puan tablosu, tahmin, jokerler, rekor kuralı) `BayrakAvi.Tests` projesinde birim testlerle denenir:
+Oyun kuralları (puan tablosu, tahmin, jokerler, tur toplamı, rekor kuralı, başarım koşulları) `BayrakAvi.Tests` projesinde birim testlerle denenir:
 
 ```powershell
 dotnet test BayrakAvi.Tests/BayrakAvi.Tests.csproj
@@ -61,13 +61,13 @@ dotnet test BayrakAvi.Tests/BayrakAvi.Tests.csproj
 
 ## Proje yapısı
 
+Ayrıntılı anlatım (mülakat için): [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+
 | Klasör / dosya | İçerik |
 |---|---|
-| `Models/GameEngine.cs` | Bir turun kuralları: bayrağın yeri, puan, tahmin, jokerler |
-| `Models/RecordRules.cs`, `BestScore.cs` | Rekor kuralı ve rekorların kaydı |
-| `Models/Achievements.cs` | Başarımlar |
-| `Models/GameSettings.cs`, `FlagDesign.cs` | Ayarlar ve bayrak çizimleri |
-| `MainPage.xaml(.cs)`, `MainPage.Menus.cs` | Ekranlar ve oyun akışı |
+| `Models/` | Saf kurallar (MAUI yok, test edilir): `GameEngine` (tur), `GameSession` (oyuncunun oyunu), `RecordRules`, `AchievementRules`; ayrıca bayrak çizimleri (`FlagDesign`) ve sonuç satırları (`PlayerResult`) |
+| `Services/` | Cihaza kayıt ve ses: `GameSettings`, `BestScore`, `Achievements`, `Sfx` |
+| `MainPage.xaml` + `MainPage.*.cs` | Ekran; görevine göre bölünmüş: `Round` (tur akışı), `Board` (tahta), `Results` (sonuçlar), `Menus` (menüler) |
 | `Controls/` | Kapak, dalgalanan bayrak, seçim satırları gibi görünümler |
 | `Localization/` | 4 dildeki bütün metinler |
 | `Tools/` | Piksel sanat, Blender sprite'ları ve ses efektlerini üreten betikler |

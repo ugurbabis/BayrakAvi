@@ -1,9 +1,10 @@
 using BayrakAvi.Models;
+using BayrakAvi.Services;
 using Microsoft.Maui.Controls.Shapes;
 
 namespace BayrakAvi;
 
-// Menu, Rules, Settings and Developers cards.
+// Menu, Rules, Settings, Achievements and Developers cards.
 public partial class MainPage
 {
     static readonly string[] DeveloperNames = ["Uğur Yalçın", "Ömer Kızıl", "Yunus Emre Kaba", "İsmail Efe Telli"];
@@ -68,7 +69,7 @@ public partial class MainPage
     void OnBackToMenuClicked(object? sender, EventArgs e)
     {
         StopClock();
-        flow++;   // stops a round start or a result card still waiting   // leaving a game in the middle ends it
+        flow++;   // leaving mid-game ends it: a round start or result card still waiting then stops
         ShowCard(MenuCard);
     }
 

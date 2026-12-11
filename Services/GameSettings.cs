@@ -1,4 +1,6 @@
-namespace BayrakAvi.Models;
+using BayrakAvi.Models;
+
+namespace BayrakAvi.Services;
 
 /// <summary>Player choices from the Settings card, saved on the device.</summary>
 public static class GameSettings

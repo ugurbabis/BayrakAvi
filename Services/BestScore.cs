@@ -1,4 +1,6 @@
-namespace BayrakAvi.Models;
+using BayrakAvi.Models;
+
+namespace BayrakAvi.Services;
 
 /// <summary>
 /// All-time best score for each game mode, saved on the device. Unlike the results

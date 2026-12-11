@@ -1,0 +1,133 @@
+using BayrakAvi.Controls;
+using BayrakAvi.Models;
+using BayrakAvi.Services;
+
+namespace BayrakAvi;
+
+// A player's game, round by round: name -> shuffle -> guess -> open lids -> flag found. Also the jokers.
+public partial class MainPage
+{
+    void OnStartClicked(object? sender, EventArgs e)
+    {
+        if (CurrentCard() != StartCard) return;   // Enter and a click together: start once
+        string player = NameEntry.Text?.Trim() ?? "";
+        NameError.IsVisible = player.Length == 0;
+        if (player.Length == 0) return;
+
+        session.Start(player, GameSettings.Rounds);
+        clock.Reset();
+        TimeLabel.Text = "0.0";
+        StartRound();
+    }
+
+    async void StartRound()
+    {
+        int id = ++flow;
+        game.NewRound(GameSettings.HoleCount);
+        session.BeginRound();
+        if (holes.Length != game.HoleCount) BuildBoard(game.HoleCount);
+        foreach (var hole in holes) hole.Reset();
+        PlayerLabel.Text = session.Rounds > 1
+            ? $"{session.Player} · {T.Format("RoundOf", session.CurrentRound, session.Rounds)}"
+            : session.Player;
+        RefreshStats();
+        ShowCard(null);
+
+        busy = true;
+        Sfx.Play("shuffle");
+        // Let WinUI draw the board once before anything moves: animating in the same frame the
+        // result card hides left stale pieces of that card and the lids on screen.
+        await Task.Delay(250);
+        await Task.WhenAll(holes.Select(hole => hole.WobbleAsync()));
+        if (id != flow) return;   // the player left meanwhile
+        busy = false;
+        RefreshStats();
+
+        ticker.Start();
+        if (CurrentCard() is null) clock.Start();   // not if the results list was opened meanwhile
+        await PulseAsync(GuessCard);   // remind: guess now, before the first lid
+    }
+
+    void OnHoleTapped(object? sender, EventArgs e) => _ = OpenHoleAsync((HoleView)sender!);
+
+    async Task OpenHoleAsync(HoleView hole)
+    {
+        if (busy || !clock.IsRunning || !game.CanOpen(hole.Number)) return;
+
+        busy = true;
+        int id = flow;
+        bool found = game.Open(hole.Number);
+        if (found) clock.Stop();
+        RefreshStats();
+        Sfx.Play("open");
+        await hole.OpenAsync(found);
+
+        if (found)
+        {
+            await FinishRoundAsync();
+        }
+        else
+        {
+            Sfx.Play("empty");
+            if (game.OnlyClosedHole is int last)   // one lid left: the flag must be there, open it for the player
+            {
+                await Task.Delay(350);
+                if (id != flow) return;
+                busy = false;
+                await OpenHoleAsync(holes[last - 1]);
+                return;
+            }
+        }
+        busy = false;
+    }
+
+    /// <summary>The flag is found: add up the points, save a record and badges, then show the result card.</summary>
+    async Task FinishRoundAsync()
+    {
+        int id = flow;
+        ticker.Stop();
+        session.EndRound(game.Score);
+        bool newRecord = false;
+        var earned = Achievements.AfterRound(game, GameSettings.FlagCode, session.Player);
+
+        if (session.IsFinished)
+        {
+            var result = new PlayerResult(session.Player, session.Total, clock.Elapsed);
+            results.Add(result);
+            newRecord = BestScore.TrySave(GameSettings.Mode, result);
+            RefreshBest();
+            earned.AddRange(Achievements.AfterGame(session.Rounds, newRecord, session.JokersUsed));
+        }
+
+        FillResultCard(newRecord);
+        await Task.Delay(1400);   // let the flag rise first
+        if (id != flow) return;   // left to the menu meanwhile: the game is over, no card
+        await ShowResultCardAsync(newRecord, earned);
+    }
+
+    void StopClock()
+    {
+        clock.Stop();
+        ticker.Stop();
+    }
+
+    // ---------- Jokers (each once per game) ----------
+
+    async void OnRemoveJokerClicked(object? sender, EventArgs e)
+    {
+        if (busy || !clock.IsRunning || !session.RemoveJokerLeft || game.RemoveEmptyHole() is not int hole) return;
+        session.UseRemoveJoker();
+        busy = true;
+        RefreshStats();
+        Sfx.Play("empty");
+        await holes[hole - 1].RemoveAsync();
+        busy = false;
+    }
+
+    void OnHintJokerClicked(object? sender, EventArgs e)
+    {
+        if (busy || !clock.IsRunning || !session.HintJokerLeft || game.IsOver) return;
+        session.UseHintJoker(game.HintFlagIsOdd());
+        RefreshStats();
+    }
+}

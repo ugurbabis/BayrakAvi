@@ -1,5 +1,3 @@
-using BayrakAvi.Models;
-
 namespace BayrakAvi.Services;
 
 /// <summary>
