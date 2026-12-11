@@ -10,12 +10,13 @@ public sealed record FlagDesign(string Code, Color Field, IReadOnlyList<FlagPart
     public static readonly IReadOnlyList<FlagDesign> All =
     [
         new("tr", Hex("#E30A17"), [.. CrescentAndStar(0.5, 0.5, 1, Colors.White)]),
-        new("az", Hex("#00B5E2"),
+        // USA: 13 stripes, and 50 stars in a blue canton (rows of 6 and 5). The cloth here is 1.5 long, not 1.9,
+        // so the canton keeps its official share of the length (40%) and height (7 stripes).
+        new("us", Hex("#FFFFFF"),
         [
-            Band(1 / 3.0, 2 / 3.0, Hex("#EF3340")),
-            Band(2 / 3.0, 1, Hex("#509E2F")),
-            // a smaller crescent and an eight-pointed star in the middle of the red band
-            .. CrescentAndStar(0.66, 0.5, 0.42, Colors.White, starPoints: 8),
+            .. Enumerable.Range(0, 7).Select(i => Band(2 * i / 13.0, (2 * i + 1) / 13.0, Hex("#B22234"))),
+            new FlagPart([new(0, 0), new(0.6, 0), new(0.6, 7 / 13.0), new(0, 7 / 13.0)], Hex("#3C3B6E")),
+            UsStars(),
         ]),
         new("de", Hex("#000000"), [Band(1 / 3.0, 2 / 3.0, Hex("#DD0000")), Band(2 / 3.0, 1, Hex("#FFCE00"))]),
         new("fr", Hex("#FFFFFF"), [Column(0, 0.5, Hex("#0055A4")), Column(1, 1.5, Hex("#EF4135"))]),
@@ -52,6 +53,42 @@ public sealed record FlagDesign(string Code, Color Field, IReadOnlyList<FlagPart
         double dx = x1 - x0, dy = y1 - y0, length = Math.Sqrt(dx * dx + dy * dy);
         double nx = -dy / length * width / 2, ny = dx / length * width / 2;
         return new([new(x0 + nx, y0 + ny), new(x1 + nx, y1 + ny), new(x1 - nx, y1 - ny), new(x0 - nx, y0 - ny)], color);
+    }
+
+    /// <summary>
+    /// The 50 stars of the US canton as one outline: each star is drawn and the path walks back to the start
+    /// along the same line, so the joins have no area. One shape instead of 50 keeps the waving flag fast.
+    /// </summary>
+    static FlagPart UsStars()
+    {
+        const double width = 0.6, height = 7 / 13.0, radius = 0.0616 / 2;
+        double gx = width / 12, gy = height / 10;
+        var outline = new List<Point>();
+        var start = new Point(0, 0);
+        for (int row = 0; row < 9; row++)
+        {
+            int count = row % 2 == 0 ? 6 : 5;
+            for (int k = 0; k < count; k++)
+            {
+                double cx = (row % 2 == 0 ? 2 * k + 1 : 2 * k + 2) * gx, cy = (row + 1) * gy;
+                var star = Star(cx, cy, radius, 0.382 * radius, 5, -Math.PI / 2).ToList();
+                outline.Add(start);
+                outline.AddRange(star);
+                outline.Add(star[0]);
+                outline.Add(start);
+            }
+        }
+        return new FlagPart(outline, Colors.White);
+    }
+
+    // A star with its first point at the given angle (-pi/2 = pointing up).
+    static IEnumerable<Point> Star(double cx, double cy, double outer, double inner, int points, double angle)
+    {
+        for (int i = 0; i < points * 2; i++)
+        {
+            double a = angle + i * Math.PI / points, r = i % 2 == 0 ? outer : inner;
+            yield return new Point(cx + r * Math.Cos(a), cy + r * Math.Sin(a));
+        }
     }
 
     static IEnumerable<Point> Circle(double cx, double cy, double r, int steps)

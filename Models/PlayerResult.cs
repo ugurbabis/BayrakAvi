@@ -1,32 +1,34 @@
-using BayrakAvi.Localization;
-
 namespace BayrakAvi.Models;
 
-/// <summary>One finished game: total points of all its rounds and the time it took.</summary>
-public record PlayerResult(string Name, int Score, TimeSpan Duration);
-
 /// <summary>
-/// A row of the results list: one row per player (same name = same player),
-/// showing their best game. Ranked by score, ties broken by time.
+/// One finished game: total points of all its rounds, the time it took and its mode
+/// (e.g. "6x3" = 6 holes, 3 rounds). <paramref name="PlayedAt"/> is <see cref="DateTime.MinValue"/>
+/// for records kept from before the leaderboard existed.
 /// </summary>
-public record ResultRow(int Rank, string Name, int Score, string Detail, Color Medal)
-{
-    static readonly Color[] Medals = [Color.FromArgb("#F2C14E"), Color.FromArgb("#C9D1CE"), Color.FromArgb("#C98B5B")];
+public record PlayerResult(string Name, int Score, TimeSpan Duration, string Mode, DateTime PlayedAt);
 
-    public static List<ResultRow> From(IEnumerable<PlayerResult> results)
+/// <summary>Leaderboard rules. Pure C# (no MAUI), so they are unit tested.</summary>
+public static class Ranking
+{
+    /// <summary>Best first: higher score, and on equal score the shorter time (the same rule as <see cref="RecordRules"/>).</summary>
+    public static List<PlayerResult> Sort(IEnumerable<PlayerResult> results) =>
+        [.. results.OrderByDescending(r => r.Score).ThenBy(r => r.Duration)];
+
+    /// <summary>The record of a mode: its best game with more than 0 points, or null.</summary>
+    public static PlayerResult? Best(IEnumerable<PlayerResult> results, string mode) =>
+        Sort(results.Where(r => r.Mode == mode && r.Score > 0)).FirstOrDefault();
+
+    /// <summary>
+    /// Names are unique on the leaderboard: a name that has already played cannot be used again.
+    /// Spaces around it and upper/lower case do not make a new name.
+    /// </summary>
+    public static bool IsNameTaken(IEnumerable<PlayerResult> results, string name) =>
+        results.Any(r => string.Equals(r.Name.Trim(), name.Trim(), StringComparison.CurrentCultureIgnoreCase));
+
+    /// <summary>"6x3" -> (6, 3). Used to show and filter the leaderboard by difficulty and rounds.</summary>
+    public static (int Holes, int Rounds) ParseMode(string mode)
     {
-        var T = Loc.Instance;
-        return results
-            .GroupBy(r => r.Name, StringComparer.CurrentCultureIgnoreCase)
-            .Select(games => (Best: games.OrderByDescending(r => r.Score).ThenBy(r => r.Duration).First(), Count: games.Count()))
-            .OrderByDescending(p => p.Best.Score)
-            .ThenBy(p => p.Best.Duration)
-            .Select((p, i) => new ResultRow(
-                i + 1,
-                p.Best.Name,
-                p.Best.Score,
-                $"{T.Format("Games", p.Count)} · {p.Best.Duration.TotalSeconds:0.0} {T["Seconds"]}",
-                i < Medals.Length ? Medals[i] : (Color)Application.Current!.Resources["CardBorder"]))
-            .ToList();
+        var parts = mode.Split('x');
+        return (int.Parse(parts[0]), int.Parse(parts[1]));
     }
 }

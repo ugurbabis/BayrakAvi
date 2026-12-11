@@ -3,10 +3,9 @@ using BayrakAvi.Services;
 
 namespace BayrakAvi;
 
-// After a round: the result card, achievement notes, the results list of all players, and Reset.
+// After a round: the result card and the achievement notes.
 public partial class MainPage
 {
-    Border? cardBeforeResults;              // the card to show again when the results list closes
     Task toasts = Task.CompletedTask;       // achievement notes are shown one after another
 
     // ---------- Result card ----------
@@ -31,7 +30,7 @@ public partial class MainPage
         RoundInfo.IsVisible = session.Rounds > 1;
         RoundInfo.Text = $"{T.Format("RoundOf", session.RoundsPlayed, session.Rounds)} · {T.Format("Total", session.Total)}";
 
-        var best = BestScore.Get(GameSettings.Mode);
+        var best = Leaderboard.Best(GameSettings.Mode);
         ResultBestBadge.IsVisible = session.IsFinished && best is not null;
         ResultTrophy.IsVisible = newRecord;
         ResultBest.Text = newRecord ? T["NewRecord"] : $"{T["Record"]} {best?.Score} · {best?.Name}";
@@ -40,9 +39,9 @@ public partial class MainPage
 
     async Task ShowResultCardAsync(bool newRecord, List<string> earned)
     {
-        if (CurrentCard() == ResultsCard)   // the results list was opened meanwhile: show the card when it closes
+        if (CurrentCard() == LeaderboardCard)   // the leaderboard was opened meanwhile: show the card when it closes
         {
-            cardBeforeResults = ResultCard;
+            cardBeforeLeaderboard = ResultCard;
             ShowToasts(earned, 0);
             return;
         }
@@ -84,33 +83,5 @@ public partial class MainPage
             await Task.Delay(1800);
             await AchievementToast.FadeToAsync(0, 250);
         }
-    }
-
-    // ---------- Results list and Reset ----------
-
-    void OnResultsClicked(object? sender, EventArgs e)
-    {
-        if (ResultsCard.IsVisible) return;
-        cardBeforeResults = CurrentCard();
-        clock.Stop();   // pause the round while the list is open
-        ResultsList.ItemsSource = ResultRow.From(results);
-        ShowCard(ResultsCard);
-    }
-
-    void OnCloseResultsClicked(object? sender, EventArgs e)
-    {
-        ShowCard(cardBeforeResults);
-        if (cardBeforeResults is null && ticker.IsRunning) clock.Start();   // resume a paused round
-    }
-
-    async void OnResetClicked(object? sender, EventArgs e)
-    {
-        if (!await DisplayAlertAsync(T["Reset"], T["ResetQuestion"], T["Reset"], T["Cancel"]))
-            return;
-
-        results.Clear();
-        StopClock();
-        flow++;
-        ShowCard(MenuCard);
     }
 }

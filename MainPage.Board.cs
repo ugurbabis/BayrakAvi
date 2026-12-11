@@ -62,7 +62,7 @@ public partial class MainPage
 
     void RefreshBest()
     {
-        var best = BestScore.Get(GameSettings.Mode);
+        var best = Leaderboard.Best(GameSettings.Mode);
         BestLabel.Text = $"{T["Record"]} {best?.Score.ToString() ?? "—"}";
         SettingsBestLabel.Text = best is null ? T["NoRecord"] : $"{best.Score} · {best.Name}";
     }

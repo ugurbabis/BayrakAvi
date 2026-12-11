@@ -12,7 +12,8 @@ namespace BayrakAvi;
 /// <item>MainPage.xaml.cs (this file): shared state, start-up, which card is shown, keyboard actions.</item>
 /// <item>MainPage.Round.cs: a round from the shuffle to the found flag, and the jokers.</item>
 /// <item>MainPage.Board.cs: building the holes and refreshing the labels above them.</item>
-/// <item>MainPage.Results.cs: the result card, achievement notes, results list and Reset.</item>
+/// <item>MainPage.Results.cs: the result card and achievement notes.</item>
+/// <item>MainPage.Leaderboard.cs: the saved leaderboard and Reset.</item>
 /// <item>MainPage.Menus.cs: Menu, Rules, Settings, Achievements and Developers cards.</item>
 /// <item>Platforms/Windows/MainPage.Windows.cs: keyboard shortcuts.</item>
 /// </list>
@@ -22,7 +23,6 @@ public partial class MainPage : ContentPage
 {
     readonly GameEngine game = new();              // the current round
     readonly GameSession session = new();          // the current player's game (all their rounds)
-    readonly List<PlayerResult> results = [];      // every finished game since the last "Reset"
     readonly Stopwatch clock = new();              // the current player's total time
     readonly IDispatcherTimer ticker;              // shows the clock 10 times a second
     HoleView[] holes = [];
@@ -34,6 +34,7 @@ public partial class MainPage : ContentPage
     {
         InitializeComponent();
         ResultTrophy.Load("trophy", 16);
+        LeaderboardTrophy.Load("trophy", 16);
 
         ticker = Dispatcher.CreateTimer();
         ticker.Interval = TimeSpan.FromMilliseconds(100);
@@ -41,6 +42,7 @@ public partial class MainPage : ContentPage
 
         GuessChips.Selected += (_, hole) => { game.SetGuess(hole); RefreshStats(); };
         SetUpMenus();
+        SetUpLeaderboard();
         BuildBoard(GameSettings.HoleCount);
 
         Loc.Instance.PropertyChanged += (_, _) => OnLanguageChanged();
@@ -54,7 +56,7 @@ public partial class MainPage : ContentPage
     // ---------- Cards ----------
     // Every screen except the board is a card over it. At most one card is visible; none = a round is played.
 
-    Border[] Cards => [MenuCard, RulesCard, SettingsCard, DevelopersCard, AchievementsCard, StartCard, ResultCard, ResultsCard];
+    Border[] Cards => [MenuCard, RulesCard, SettingsCard, DevelopersCard, AchievementsCard, StartCard, ResultCard, LeaderboardCard];
 
     Border? CurrentCard() => Cards.FirstOrDefault(c => c.IsVisible);
 
@@ -66,6 +68,7 @@ public partial class MainPage : ContentPage
             ResultFlag.StopWave();   // stop drawing the flag and the cup before their card hides
             ResultTrophy.Stop();
         }
+        if (card != LeaderboardCard) LeaderboardTrophy.Stop();
         foreach (var c in Cards)
             c.IsVisible = c == card;
         Dim.Opacity = card is null ? 0 : 1;   // opacity, not IsVisible: collapsing it left stale pieces on Windows
@@ -83,11 +86,11 @@ public partial class MainPage : ContentPage
         return true;
     }
 
-    /// <summary>Escape: closes the results list, or goes back to the menu from another card or from a round.</summary>
+    /// <summary>Escape: closes the leaderboard, or goes back to the menu from another card or from a round.</summary>
     bool GoBack()
     {
         var card = CurrentCard();
-        if (card == ResultsCard) OnCloseResultsClicked(null, EventArgs.Empty);
+        if (card == LeaderboardCard) OnCloseLeaderboardClicked(null, EventArgs.Empty);
         else if (card != MenuCard) OnBackToMenuClicked(null, EventArgs.Empty);   // also mid-round (no card): ends it
         else return false;
         return true;

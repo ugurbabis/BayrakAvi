@@ -10,9 +10,9 @@ Her katman yalnızca kendinden alttakini kullanır:
 ```
  Ekran (UI)          MainPage.*.cs, MainPage.xaml, Controls/
       │  çağırır
- Servisler           Services/  (GameSettings, BestScore, Achievements, Sfx)
+ Servisler           Services/  (GameSettings, Leaderboard, Achievements, Sfx)
       │  çağırır
- Kurallar (Model)    Models/    (GameEngine, GameSession, RecordRules, AchievementRules)
+ Kurallar (Model)    Models/    (GameEngine, GameSession, RecordRules, Ranking, AchievementRules)
 ```
 
 Kurallar MAUI'ye bağlı değildir. Bu yüzden `BayrakAvi.Tests` onları pencere açmadan test eder.
@@ -25,16 +25,18 @@ Kurallar MAUI'ye bağlı değildir. Bu yüzden `BayrakAvi.Tests` onları pencere
 | `Models/GameSession.cs` | **Bir oyuncunun oyunu.** İsim, tur puanları, toplam, jokerlerin kalan hakları. |
 | `Models/RecordRules.cs` | Yeni rekor kuralı: daha yüksek puan, ya da eşit puan ve daha kısa süre. |
 | `Models/AchievementRules.cs` | Hangi başarımın ne zaman kazanıldığı (yalnızca kural, kayıt yok). |
-| `Models/FlagDesign.cs`, `PlayerResult.cs` | Bayrak çizimleri, sonuç listesinin satırları. |
+| `Models/PlayerResult.cs` | Biten bir oyun (isim, puan, süre, mod, tarih) ve `Ranking`: sıralama, modun rekoru, isim alınmış mı. |
+| `Models/FlagDesign.cs`, `LeaderboardRow.cs` | Bayrak çizimleri, liderlik tablosunun ekrandaki satırları. |
 | `Services/GameSettings.cs` | Ayarlar (zorluk, tur, ses, bayrak), cihazda `Preferences` ile saklanır. |
-| `Services/BestScore.cs` | Her mod için rekoru saklar. Kararı `RecordRules`'a sorar. |
+| `Services/Leaderboard.cs` | Bütün oyunları JSON olarak cihaza yazar, uygulama kapansa da kalır. Rekor = modun birincisi. Eski sürümün rekorlarını ilk açılışta tabloya taşır. |
 | `Services/Achievements.cs` | Açılan başarımları saklar. Kararı `AchievementRules`'a sorar. |
 | `Services/Sfx.cs` | Ses efektleri (Windows'ta çalar). |
 | `MainPage.xaml` | Bütün ekranın düzeni: oyun alanı ve üstündeki kartlar. |
 | `MainPage.xaml.cs` | Ortak durum, açılış, hangi kartın görüneceği, klavye eylemleri. |
 | `MainPage.Round.cs` | Tur akışı: isim → karıştırma → tahmin → kapak açma → bayrak bulundu. Jokerler. |
 | `MainPage.Board.cs` | Delikleri dizme ve üstteki göstergeleri (ödül, deneme, rekor) güncelleme. |
-| `MainPage.Results.cs` | Sonuç kartı, başarım bildirimi, sonuç listesi, Sıfırla. |
+| `MainPage.Results.cs` | Sonuç kartı ve başarım bildirimi. |
+| `MainPage.Leaderboard.cs` | Liderlik tablosu kartı (zorluk ve tur filtreli, dönen kupa) ve Sıfırla. |
 | `MainPage.Menus.cs` | Menü, Kurallar, Ayarlar, Başarımlar, Geliştiriciler kartları. |
 | `Platforms/Windows/MainPage.Windows.cs` | Klavye: 1-9 kapak açar, Esc geri döner. |
 | `Controls/` | Yeniden kullanılan görünümler: `HoleView` (kapak), `FlagView` (dalgalanan bayrak), `ChoiceRow`, `FlagPicker`, `LanguagePicker`, `SpriteView`. |
@@ -45,7 +47,7 @@ Kurallar MAUI'ye bağlı değildir. Bu yüzden `BayrakAvi.Tests` onları pencere
 
 ## Bir tur nasıl akar?
 
-1. **Başla** (`OnStartClicked`): `session.Start(isim, turSayısı)` çağrılır. Saat sıfırlanır.
+1. **Başla** (`OnStartClicked`): isim boşsa ya da liderlik tablosunda varsa oyun başlamaz. Yoksa `session.Start(isim, turSayısı)` çağrılır ve saat sıfırlanır.
 2. **Tur başlar** (`StartRound`):
    - `game.NewRound(delikSayısı)` bayrağı rastgele bir deliğe saklar.
    - Kapaklar sallanır, sonra saat başlar.
@@ -56,7 +58,7 @@ Kurallar MAUI'ye bağlı değildir. Bu yüzden `BayrakAvi.Tests` onları pencere
 5. **Bayrak bulundu** (`FinishRoundAsync`):
    - `session.EndRound(game.Score)` turun puanını kaydeder.
    - Başarımlar kontrol edilir.
-   - Son tursa sonuç listeye eklenir ve `BestScore.TrySave` rekoru dener.
+   - Son tursa oyun `Leaderboard.Add` ile cihaza kaydedilir; o modun rekorunu geçtiyse "yeni rekor" olur.
 6. **Sonuç kartı** (`ShowResultCardAsync`) çıkar. Ardından ya **sonraki tur** ya da **sonraki oyuncu** gelir.
 
 Puan = deneme puanı (1. deneme 100, son deneme 25) ± 50 tahmin bonusu.
@@ -66,7 +68,7 @@ Puan = deneme puanı (1. deneme 100, son deneme 25) ± 50 tahmin bonusu.
 - **Kural ile ekran ayrı.** `GameEngine` ve `GameSession` hiçbir buton veya etiket bilmez. Böylece:
   - Kurallar birim testiyle doğrulanır.
   - Ekran değişse de kural değişmez.
-- **Kural ile kayıt ayrı.** Örneğin `RecordRules` rekorun ne olduğunu söyler; `BestScore` onu cihaza yazar.
+- **Kural ile kayıt ayrı.** Örneğin `Ranking` sıralamayı ve rekoru söyler; `Leaderboard` oyunları cihaza yazar.
 - **`flow` sayacı.** Animasyonlar `await` ile bekler. Oyuncu bu sırada menüye dönerse `flow` artar ve eski bekleyen kod durur. Böylece menüdeyken sonuç kartı açılmaz.
 - **`busy` bayrağı.** Animasyon sürerken gelen tıklamalar yok sayılır.
 - **Kartlar.** Her ekran oyun alanının üstünde bir `Border` olarak durur ve `ShowCard` aynı anda yalnızca birini gösterir. Sayfa geçişi gerekmez.
@@ -81,6 +83,7 @@ Puan = deneme puanı (1. deneme 100, son deneme 25) ± 50 tahmin bonusu.
 | `GameEngineTests` | Puan tablosu, tahmin, jokerler, son kapak |
 | `GameSessionTests` | Tur toplamı, oyunun bitişi, jokerlerin oyun boyu tek kullanımı |
 | `RecordRulesTests` | Rekor ve eşitlikte süre kuralı |
+| `RankingTests` | Sıralama, modun rekoru, benzersiz isim |
 | `AchievementRulesTests` | Seri sayacı ve başarım koşulları |
 
 ## Mülakatta sorulabilecekler
@@ -92,7 +95,10 @@ Puan = deneme puanı (1. deneme 100, son deneme 25) ± 50 tahmin bonusu.
 Tek sınıf, ama her dosyanın bir görevi var (`partial class`). Tur akışı, tahta, sonuçlar ve menüler ayrı okunur.
 
 **Veriler nerede saklanıyor?**
-MAUI `Preferences` ile cihazda, `Services/` içindeki sınıflarda. Sonuç listesi yalnızca bellekte tutulur, Sıfırla ile silinir. Rekorlar ise kalıcıdır.
+MAUI `Preferences` ile cihazda, `Services/` içindeki sınıflarda. Liderlik tablosu JSON olarak saklanır ve uygulama kapansa da kalır; yalnızca Sıfırla veya Rekorları Sıfırla siler.
+
+**Aynı isim neden kabul edilmiyor?**
+Tablodaki her satır bir kişidir. `Ranking.IsNameTaken` ismi boşlukları atıp büyük/küçük harfe bakmadan karşılaştırır.
 
 **Dil değişince ne oluyor?**
 `Loc.Instance` dili değiştirir ve `PropertyChanged` yayar. XAML'deki metinler kendiliğinden yenilenir. Koddan yazılan metinleri `OnLanguageChanged` yeniler.

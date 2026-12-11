@@ -5,7 +5,10 @@ namespace BayrakAvi.Services;
 /// <summary>Player choices from the Settings card, saved on the device.</summary>
 public static class GameSettings
 {
-    public static readonly int[] RoundOptions = [1, 3];
+    /// <summary>Round counts offered as buttons. Any other count from 1 to <see cref="MaxRounds"/> can be typed in.</summary>
+    public static readonly int[] RoundOptions = [1, 3, 5];
+
+    public const int MaxRounds = 20;
 
     public static int HoleCount
     {
@@ -16,8 +19,8 @@ public static class GameSettings
     /// <summary>Rounds each player plays; their points are added up.</summary>
     public static int Rounds
     {
-        get => Preferences.Default.Get("rounds", RoundOptions[0]);
-        set => Preferences.Default.Set("rounds", value);
+        get => Math.Clamp(Preferences.Default.Get("rounds", RoundOptions[0]), 1, MaxRounds);
+        set => Preferences.Default.Set("rounds", Math.Clamp(value, 1, MaxRounds));
     }
 
     public static bool SoundOn

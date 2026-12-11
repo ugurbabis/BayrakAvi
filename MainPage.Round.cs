@@ -11,8 +11,12 @@ public partial class MainPage
     {
         if (CurrentCard() != StartCard) return;   // Enter and a click together: start once
         string player = NameEntry.Text?.Trim() ?? "";
-        NameError.IsVisible = player.Length == 0;
-        if (player.Length == 0) return;
+        string? error = player.Length == 0 ? "NameError"
+            : Leaderboard.IsNameTaken(player) ? "NameTaken"   // names are unique on the leaderboard
+            : null;
+        NameError.Text = error is null ? "" : T[error];
+        NameError.IsVisible = error is not null;
+        if (error is not null) return;
 
         session.Start(player, GameSettings.Rounds);
         clock.Reset();
@@ -44,7 +48,7 @@ public partial class MainPage
         RefreshStats();
 
         ticker.Start();
-        if (CurrentCard() is null) clock.Start();   // not if the results list was opened meanwhile
+        if (CurrentCard() is null) clock.Start();   // not if the leaderboard was opened meanwhile
         await PulseAsync(GuessCard);   // remind: guess now, before the first lid
     }
 
@@ -81,7 +85,7 @@ public partial class MainPage
         busy = false;
     }
 
-    /// <summary>The flag is found: add up the points, save a record and badges, then show the result card.</summary>
+    /// <summary>The flag is found: add up the points, save the game and badges, then show the result card.</summary>
     async Task FinishRoundAsync()
     {
         int id = flow;
@@ -92,9 +96,8 @@ public partial class MainPage
 
         if (session.IsFinished)
         {
-            var result = new PlayerResult(session.Player, session.Total, clock.Elapsed);
-            results.Add(result);
-            newRecord = BestScore.TrySave(GameSettings.Mode, result);
+            var result = new PlayerResult(session.Player, session.Total, clock.Elapsed, GameSettings.Mode, DateTime.Now);
+            newRecord = Leaderboard.Add(result);   // saved on the device at once
             RefreshBest();
             earned.AddRange(Achievements.AfterGame(session.Rounds, newRecord, session.JokersUsed));
         }

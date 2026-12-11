@@ -11,7 +11,7 @@
         <Image Source="pixel_sky.png" Aspect="AspectFit" VerticalOptions="Start" InputTransparent="True" Margin="0,-20,0,0" />
         <Image Source="pixel_ruins.png" Aspect="AspectFit" VerticalOptions="End" InputTransparent="True" />
 
-        <!-- Row 0: game area with cards on top of it. Row 1: Reset / Results, always reachable. -->
+        <!-- Row 0: game area with cards on top of it. Row 1: Reset / Leaderboard, always reachable. -->
         <Grid RowDefinitions="*,Auto" Padding="20,24,20,20" RowSpacing="16">
 
             <!-- ===== GAME ===== -->
@@ -89,6 +89,7 @@
                     </Grid>
                     <Label Text="{l:T Tagline}" Style="{StaticResource MutedText}" Margin="0,0,0,10" />
                     <Button Text="{l:T Play}" Style="{StaticResource PrimaryButton}" Clicked="OnPlayClicked" />
+                    <Button Text="{l:T Leaderboard}" Style="{StaticResource GhostButton}" Clicked="OnLeaderboardClicked" />
                     <Button Text="{l:T Rules}" Style="{StaticResource GhostButton}" Clicked="OnRulesClicked" />
                     <Button Text="{l:T Settings}" Style="{StaticResource GhostButton}" Clicked="OnSettingsClicked" />
                     <Button Text="{l:T Achievements}" Style="{StaticResource GhostButton}" Clicked="OnAchievementsClicked" />
@@ -122,7 +123,13 @@
                     <Label Text="{l:T Difficulty}" Style="{StaticResource Caption}" Margin="0,8,0,0" />
                     <c:ChoiceRow x:Name="DifficultyChoice" />
                     <Label Text="{l:T RoundCount}" Style="{StaticResource Caption}" Margin="0,8,0,0" />
-                    <c:ChoiceRow x:Name="RoundsChoice" />
+                    <!-- 1, 3 or 5 as buttons, or any other count typed in the box -->
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                        <c:ChoiceRow x:Name="RoundsChoice" />
+                        <Entry x:Name="CustomRoundsEntry" Grid.Column="1" WidthRequest="110" MaxLength="2" Keyboard="Numeric"
+                               Placeholder="{l:T RoundsCustom}" HorizontalTextAlignment="Center"
+                               TextChanged="OnCustomRoundsChanged" />
+                    </Grid>
                     <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
                         <Label Text="{l:T Sound}" VerticalOptions="Center" />
                         <Switch x:Name="SoundSwitch" Grid.Column="1" OnColor="{StaticResource Accent}" Toggled="OnSoundToggled" />
@@ -166,7 +173,7 @@
                     <Label Text="{l:T Intro}" Style="{StaticResource MutedText}" />
                     <Label Text="{l:T Player}" Style="{StaticResource Caption}" Margin="0,8,0,0" />
                     <Entry x:Name="NameEntry" Placeholder="{l:T NamePlaceholder}" MaxLength="16" Completed="OnStartClicked" />
-                    <Label x:Name="NameError" Text="{l:T NameError}" TextColor="{StaticResource Orange}" IsVisible="False" />
+                    <Label x:Name="NameError" TextColor="{StaticResource Orange}" IsVisible="False" />
                     <Button Text="{l:T Start}" Style="{StaticResource PrimaryButton}" Clicked="OnStartClicked" />
                     <Button Text="{l:T Back}" Style="{StaticResource GhostButton}" Clicked="OnBackToMenuClicked" />
                 </VerticalStackLayout>
@@ -198,22 +205,38 @@
                 </VerticalStackLayout>
             </Border>
 
-            <Border x:Name="ResultsCard" Style="{StaticResource CardBox}">
-                <Grid RowDefinitions="Auto,*,Auto" RowSpacing="14">
-                    <VerticalStackLayout>
-                        <Label Text="{l:T Results}" FontFamily="Display" FontSize="24" />
-                        <Label Text="{l:T ResultsSince}" Style="{StaticResource Caption}" CharacterSpacing="0" />
+            <!-- Leaderboard: every finished game, kept after the app closes (Services/Leaderboard.cs).
+                 One list per mode, picked with the two chip rows. -->
+            <Border x:Name="LeaderboardCard" Style="{StaticResource CardBox}">
+                <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                        <!-- the same gold cup as the record card, rendered in Blender -->
+                        <c:SpriteView x:Name="LeaderboardTrophy" WidthRequest="64" HeightRequest="64"
+                                      SemanticProperties.Description="{l:T NewRecordTrophy}" />
+                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                            <Label Text="{l:T Leaderboard}" FontFamily="Display" FontSize="24" />
+                            <Label Text="{l:T LeaderboardSaved}" Style="{StaticResource Caption}" CharacterSpacing="0" />
+                        </VerticalStackLayout>
+                    </Grid>
+
+                    <VerticalStackLayout Grid.Row="1" Spacing="6">
+                        <c:ChoiceRow x:Name="LeaderboardDifficulty" />
+                        <c:ChoiceRow x:Name="LeaderboardRounds" />
                     </VerticalStackLayout>
 
-                    <CollectionView x:Name="ResultsList" Grid.Row="1">
+                    <CollectionView x:Name="LeaderboardList" Grid.Row="2">
                         <CollectionView.EmptyView>
                             <Label Text="{l:T NoResults}" Style="{StaticResource MutedText}" Margin="0,40" />
                         </CollectionView.EmptyView>
                         <CollectionView.ItemTemplate>
-                            <DataTemplate x:DataType="m:ResultRow">
+                            <DataTemplate x:DataType="m:LeaderboardRow">
                                 <Border Style="{StaticResource StatBox}" BackgroundColor="{StaticResource Bg}" Padding="14,10" Margin="0,0,0,8">
                                     <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="10">
-                                        <Border StrokeShape="RoundRectangle 0" StrokeThickness="0" BackgroundColor="{Binding Medal}" WidthRequest="10" HeightRequest="10" />
+                                        <Grid WidthRequest="28" HeightRequest="28" VerticalOptions="Center">
+                                            <Border StrokeShape="RoundRectangle 0" StrokeThickness="0" BackgroundColor="{Binding Medal}"
+                                                    WidthRequest="10" HeightRequest="10" />
+                                            <Image Source="trophy_00.png" IsVisible="{Binding IsFirst}" />
+                                        </Grid>
                                         <Label Grid.Column="1" Text="{Binding Rank}" TextColor="{StaticResource Muted}" VerticalOptions="Center" />
                                         <VerticalStackLayout Grid.Column="2">
                                             <Label Text="{Binding Name}" FontFamily="Display" LineBreakMode="TailTruncation" />
@@ -227,14 +250,14 @@
                         </CollectionView.ItemTemplate>
                     </CollectionView>
 
-                    <Button Grid.Row="2" Text="{l:T Close}" Style="{StaticResource GhostButton}" Clicked="OnCloseResultsClicked" />
+                    <Button Grid.Row="3" Text="{l:T Close}" Style="{StaticResource GhostButton}" Clicked="OnCloseLeaderboardClicked" />
                 </Grid>
             </Border>
 
             <!-- ===== ALWAYS-ON ACTIONS ===== -->
             <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="12">
                 <Button Text="{l:T Reset}" Style="{StaticResource GhostButton}" Clicked="OnResetClicked" />
-                <Button Grid.Column="1" Text="{l:T Results}" Style="{StaticResource GhostButton}" Clicked="OnResultsClicked" />
+                <Button Grid.Column="1" Text="{l:T Leaderboard}" Style="{StaticResource GhostButton}" Clicked="OnLeaderboardClicked" />
             </Grid>
         </Grid>
 

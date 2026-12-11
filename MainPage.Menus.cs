@@ -17,7 +17,13 @@ public partial class MainPage
         DifficultyChoice.Selected += (_, holes) => { GameSettings.HoleCount = holes!.Value; RefreshBest(); RefreshRules(); };
 
         RoundsChoice.Setup(GameSettings.RoundOptions, GameSettings.Rounds, rounds => T.Format("RoundsOption", rounds));
-        RoundsChoice.Selected += (_, rounds) => { GameSettings.Rounds = rounds!.Value; RefreshBest(); };
+        RoundsChoice.Selected += (_, rounds) =>
+        {
+            GameSettings.Rounds = rounds!.Value;
+            CustomRoundsEntry.Text = "";   // a button wins over a typed count
+            RefreshBest();
+        };
+        if (!GameSettings.RoundOptions.Contains(GameSettings.Rounds)) CustomRoundsEntry.Text = GameSettings.Rounds.ToString();
 
         SoundSwitch.IsToggled = GameSettings.SoundOn;
     }
@@ -73,13 +79,22 @@ public partial class MainPage
         ShowCard(MenuCard);
     }
 
+    /// <summary>A typed round count (1-20). Anything else is ignored until it becomes valid.</summary>
+    void OnCustomRoundsChanged(object? sender, TextChangedEventArgs e)
+    {
+        if (!int.TryParse(e.NewTextValue, out int rounds) || rounds < 1 || rounds > GameSettings.MaxRounds) return;
+        GameSettings.Rounds = rounds;
+        RoundsChoice.Select(GameSettings.RoundOptions.Contains(rounds) ? rounds : null);
+        RefreshBest();
+    }
+
     void OnSoundToggled(object? sender, ToggledEventArgs e) => GameSettings.SoundOn = e.Value;
 
     async void OnResetRecordClicked(object? sender, EventArgs e)
     {
         if (!await DisplayAlertAsync(T["ResetRecord"], T["ResetRecordQuestion"], T["ResetRecord"], T["Cancel"]))
             return;
-        BestScore.ClearAll();
+        Leaderboard.Clear();
         RefreshBest();
     }
 
