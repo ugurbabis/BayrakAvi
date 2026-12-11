@@ -12,7 +12,7 @@ public static class FlagSwatch
     public const double Height = 22, Width = Height * 1.5;   // flags are 1.5 : 1
 
     /// <summary>A framed swatch; set its Stroke to mark it as selected.</summary>
-    public static Border Create(FlagDesign design, Action onTap)
+    public static Border Create(FlagDesign design, Action onTap, double height = Height)
     {
         var item = new Border
         {
@@ -20,24 +20,26 @@ public static class FlagSwatch
             StrokeThickness = 2,
             Stroke = Colors.Transparent,
             StrokeShape = new RoundRectangle { CornerRadius = 0 },
-            Content = Draw(design),
+            Content = Draw(design, height),
         };
         item.GestureRecognizers.Add(new TapGestureRecognizer { Command = new Command(onTap) });
         return item;
     }
 
-    static Grid Draw(FlagDesign design)
+    /// <summary>The flat flag alone, <paramref name="height"/> high and 1.5 times as long.</summary>
+    public static Grid Draw(FlagDesign design, double height = Height)
     {
-        var grid = new Grid { WidthRequest = Width, HeightRequest = Height, BackgroundColor = design.Field, IsClippedToBounds = true };
+        double width = height * 1.5;
+        var grid = new Grid { WidthRequest = width, HeightRequest = height, BackgroundColor = design.Field, IsClippedToBounds = true };
         foreach (var part in design.Parts)
         {
             grid.Add(new Border
             {
                 StrokeThickness = 0,
                 Background = part.Color,
-                WidthRequest = Width,
-                HeightRequest = Height,
-                StrokeShape = new Polygon { Points = [.. part.Outline.Select(p => new Point(p.X * Height, p.Y * Height))] },
+                WidthRequest = width,
+                HeightRequest = height,
+                StrokeShape = new Polygon { Points = [.. part.Outline.Select(p => new Point(p.X * height, p.Y * height))] },
             });
         }
         return grid;

@@ -56,7 +56,7 @@ public partial class MainPage : ContentPage
     // ---------- Cards ----------
     // Every screen except the board is a card over it. At most one card is visible; none = a round is played.
 
-    Border[] Cards => [MenuCard, RulesCard, SettingsCard, DevelopersCard, AchievementsCard, StartCard, ResultCard, LeaderboardCard];
+    Border[] Cards => [MenuCard, RulesCard, SettingsCard, DevelopersCard, AchievementsCard, StartCard, FlagCard, ResultCard, LeaderboardCard];
 
     Border? CurrentCard() => Cards.FirstOrDefault(c => c.IsVisible);
 
@@ -91,6 +91,7 @@ public partial class MainPage : ContentPage
     {
         var card = CurrentCard();
         if (card == LeaderboardCard) OnCloseLeaderboardClicked(null, EventArgs.Empty);
+        else if (card == FlagCard) OnFlagBackClicked(null, EventArgs.Empty);   // one step back: the name
         else if (card != MenuCard) OnBackToMenuClicked(null, EventArgs.Empty);   // also mid-round (no card): ends it
         else return false;
         return true;

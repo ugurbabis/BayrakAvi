@@ -118,8 +118,6 @@
                     <Label Text="{l:T Settings}" FontFamily="Display" FontSize="24" />
                     <Label Text="{l:T Language}" Style="{StaticResource Caption}" Margin="0,6,0,0" />
                     <c:LanguagePicker HorizontalOptions="Start" />
-                    <Label Text="{l:T FlagChoice}" Style="{StaticResource Caption}" Margin="0,8,0,0" />
-                    <c:FlagPicker />
                     <Label Text="{l:T Difficulty}" Style="{StaticResource Caption}" Margin="0,8,0,0" />
                     <c:ChoiceRow x:Name="DifficultyChoice" />
                     <Label Text="{l:T RoundCount}" Style="{StaticResource Caption}" Margin="0,8,0,0" />
@@ -168,7 +166,7 @@
 
             <Border x:Name="StartCard" Style="{StaticResource CardBox}" VerticalOptions="Center">
                 <VerticalStackLayout Spacing="14">
-                    <c:FlagView HorizontalOptions="Center" />
+                    <Image Source="pixel_crescent.png" WidthRequest="63" HeightRequest="40" HorizontalOptions="Center" />
                     <Label Text="{l:T Ready}" Style="{StaticResource Title}" />
                     <Label Text="{l:T Intro}" Style="{StaticResource MutedText}" />
                     <Label Text="{l:T Player}" Style="{StaticResource Caption}" Margin="0,8,0,0" />
@@ -177,8 +175,20 @@
                     <Label x:Name="NameError" Text="{l:T NameError}" TextColor="{StaticResource Orange}" IsVisible="False" />
                     <!-- a known name: "welcome back", that player's games and badges go on -->
                     <Label x:Name="NameInfo" TextColor="{StaticResource Accent}" IsVisible="False" />
-                    <Button Text="{l:T Start}" Style="{StaticResource PrimaryButton}" Clicked="OnStartClicked" />
+                    <Button Text="{l:T Next}" Style="{StaticResource PrimaryButton}" Clicked="OnStartClicked" />
                     <Button Text="{l:T Back}" Style="{StaticResource GhostButton}" Clicked="OnBackToMenuClicked" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Second step before a game: the flag to search for. The flag on the pole shows the choice. -->
+            <Border x:Name="FlagCard" Style="{StaticResource CardBox}" VerticalOptions="Center">
+                <VerticalStackLayout Spacing="12">
+                    <c:FlagView HorizontalOptions="Center" />
+                    <Label Text="{l:T PickFlag}" Style="{StaticResource Title}" />
+                    <Label x:Name="FlagCardPlayer" Style="{StaticResource MutedText}" />
+                    <c:FlagPicker Margin="0,6,0,6" />
+                    <Button Text="{l:T Start}" Style="{StaticResource PrimaryButton}" Clicked="OnFlagStartClicked" />
+                    <Button Text="{l:T Back}" Style="{StaticResource GhostButton}" Clicked="OnFlagBackClicked" />
                 </VerticalStackLayout>
             </Border>
 
@@ -242,7 +252,11 @@
                                         </Grid>
                                         <Label Grid.Column="1" Text="{Binding Rank}" TextColor="{StaticResource Muted}" VerticalOptions="Center" />
                                         <VerticalStackLayout Grid.Column="2">
-                                            <Label Text="{Binding Name}" FontFamily="Display" LineBreakMode="TailTruncation" />
+                                            <HorizontalStackLayout Spacing="8">
+                                                <!-- the flag this player searched for in that game -->
+                                                <c:FlagBadge Code="{Binding FlagCode}" VerticalOptions="Center" />
+                                                <Label Text="{Binding Name}" FontFamily="Display" LineBreakMode="TailTruncation" />
+                                            </HorizontalStackLayout>
                                             <Label Text="{Binding Detail}" Style="{StaticResource Caption}" CharacterSpacing="0" />
                                         </VerticalStackLayout>
                                         <Label Grid.Column="3" Text="{Binding Score}" FontFamily="Display" FontSize="18"

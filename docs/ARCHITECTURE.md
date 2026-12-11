@@ -25,7 +25,7 @@ Kurallar MAUI'ye bağlı değildir. Bu yüzden `BayrakAvi.Tests` onları pencere
 | `Models/GameSession.cs` | **Bir oyuncunun oyunu.** İsim, tur puanları, toplam, jokerlerin kalan hakları. |
 | `Models/RecordRules.cs` | Yeni rekor kuralı: daha yüksek puan, ya da eşit puan ve daha kısa süre. |
 | `Models/AchievementRules.cs` | Hangi başarımın ne zaman kazanıldığı (yalnızca kural, kayıt yok). |
-| `Models/PlayerResult.cs` | Biten bir oyun (isim, puan, süre, mod, tarih) ve `Ranking`: sıralama, modun rekoru, iki ismin aynı oyuncu olup olmadığı. |
+| `Models/PlayerResult.cs` | Biten bir oyun (isim, puan, süre, mod, tarih, aranan bayrak) ve `Ranking`: sıralama, modun rekoru, iki ismin aynı oyuncu olup olmadığı. |
 | `Models/FlagDesign.cs`, `LeaderboardRow.cs` | Bayrak çizimleri, liderlik tablosunun ekrandaki satırları. |
 | `Services/GameSettings.cs` | Ayarlar (zorluk, tur, ses, bayrak), cihazda `Preferences` ile saklanır. |
 | `Services/Leaderboard.cs` | Bütün oyunları JSON olarak cihaza yazar, uygulama kapansa da kalır. Rekor = modun birincisi. Eski sürümün rekorlarını ilk açılışta tabloya taşır. |
@@ -39,7 +39,7 @@ Kurallar MAUI'ye bağlı değildir. Bu yüzden `BayrakAvi.Tests` onları pencere
 | `MainPage.Leaderboard.cs` | Liderlik tablosu kartı (zorluk ve tur filtreli, dönen kupa) ve Sıfırla. |
 | `MainPage.Menus.cs` | Menü, Kurallar, Ayarlar, Başarımlar, Geliştiriciler kartları. |
 | `Platforms/Windows/MainPage.Windows.cs` | Klavye: 1-9 kapak açar, Esc geri döner. |
-| `Controls/` | Yeniden kullanılan görünümler: `HoleView` (kapak), `FlagView` (dalgalanan bayrak), `ChoiceRow`, `FlagPicker`, `LanguagePicker`, `SpriteView`. |
+| `Controls/` | Yeniden kullanılan görünümler: `HoleView` (kapak), `FlagView` (dalgalanan bayrak), `ChoiceRow`, `FlagPicker` (oyun öncesi bayrak seçimi), `FlagBadge` (liderlik satırındaki küçük bayrak), `LanguagePicker`, `SpriteView`. |
 | `Localization/` | `Loc` sınıfı ve 4 dildeki metinler. XAML'de `{l:T Anahtar}` ile kullanılır. |
 | `Tools/` | Piksel sanatı, Blender sprite'larını ve sesleri üreten Python betikleri. |
 
@@ -47,7 +47,7 @@ Kurallar MAUI'ye bağlı değildir. Bu yüzden `BayrakAvi.Tests` onları pencere
 
 ## Bir tur nasıl akar?
 
-1. **Başla** (`OnStartClicked`): isim boşsa oyun başlamaz. İsim daha önce oynadıysa o hesaptan devam edilir (ilk yazıldığı biçimiyle). Sonra `session.Start(isim, turSayısı)` çağrılır ve saat sıfırlanır.
+1. **Başla** (`OnStartClicked`): isim boşsa oyun başlamaz. İsim daha önce oynadıysa o hesaptan devam edilir (ilk yazıldığı biçimiyle). Ardından **bayrak kartı** gelir: oyuncu aranacak bayrağı seçer (`FlagPicker`, seçim `GameSettings.FlagCode`'a yazılır) ve BAŞLA'ya basar (`OnFlagStartClicked`). Sonra `session.Start(isim, turSayısı)` çağrılır ve saat sıfırlanır.
 2. **Tur başlar** (`StartRound`):
    - `game.NewRound(delikSayısı)` bayrağı rastgele bir deliğe saklar.
    - Kapaklar sallanır, sonra saat başlar.

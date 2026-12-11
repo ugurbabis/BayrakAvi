@@ -3,11 +3,12 @@ using System.Globalization;
 namespace BayrakAvi.Models;
 
 /// <summary>
-/// One finished game: total points of all its rounds, the time it took and its mode
-/// (e.g. "6x3" = 6 holes, 3 rounds). <paramref name="PlayedAt"/> is <see cref="DateTime.MinValue"/>
-/// for records kept from before the leaderboard existed.
+/// One finished game: total points of all its rounds, the time it took, its mode
+/// (e.g. "6x3" = 6 holes, 3 rounds) and the flag that was searched for (a <c>FlagDesign</c> code).
+/// <paramref name="PlayedAt"/> is <see cref="DateTime.MinValue"/> for records kept from before the
+/// leaderboard existed; <paramref name="Flag"/> is null for games saved before the flag was kept.
 /// </summary>
-public record PlayerResult(string Name, int Score, TimeSpan Duration, string Mode, DateTime PlayedAt);
+public record PlayerResult(string Name, int Score, TimeSpan Duration, string Mode, DateTime PlayedAt, string? Flag = null);
 
 /// <summary>Leaderboard rules. Pure C# (no MAUI), so they are unit tested.</summary>
 public static class Ranking

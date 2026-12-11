@@ -3,7 +3,8 @@ using BayrakAvi.Localization;
 namespace BayrakAvi.Models;
 
 /// <summary>A row of the leaderboard as it is shown: rank, medal colour, name, score and details.</summary>
-public record LeaderboardRow(int Rank, string Name, int Score, string Detail, Color Medal, bool IsFirst)
+/// <remarks><see cref="FlagCode"/>: the flag of that best game (Turkey for games saved before flags were kept).</remarks>
+public record LeaderboardRow(int Rank, string Name, int Score, string Detail, Color Medal, bool IsFirst, string FlagCode)
 {
     static readonly Color[] Medals = [Color.FromArgb("#F2C14E"), Color.FromArgb("#C9D1CE"), Color.FromArgb("#C98B5B")];
 
@@ -17,9 +18,10 @@ public record LeaderboardRow(int Rank, string Name, int Score, string Detail, Co
                 i + 1,
                 r.Name,
                 r.Score,
-                $"{T.Format("Games", games.Count(g => Ranking.SamePlayer(g.Name, r.Name)))} · {r.Duration.TotalSeconds:0.0} {T["Seconds"]}",
+                $"{T[$"Flag_{r.Flag ?? FlagDesign.All[0].Code}"]} · {T.Format("Games", games.Count(g => Ranking.SamePlayer(g.Name, r.Name)))} · {r.Duration.TotalSeconds:0.0} {T["Seconds"]}",
                 i < Medals.Length ? Medals[i] : (Color)Application.Current!.Resources["CardBorder"],
-                i == 0))
+                i == 0,
+                r.Flag ?? FlagDesign.All[0].Code))
             .ToList();
     }
 }

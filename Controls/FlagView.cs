@@ -5,8 +5,8 @@ using Microsoft.Maui.Controls.Shapes;
 namespace BayrakAvi.Controls;
 
 /// <summary>
-/// A flag on a pole, built from shapes so the cloth can wave. By default it shows the flag chosen in
-/// Settings and follows changes to it; set <see cref="Code"/> to pin one flag (the Settings picker does).
+/// A flag on a pole, built from shapes so the cloth can wave. By default it shows the flag chosen before
+/// the game (FlagPicker) and follows changes to it; set <see cref="Code"/> to pin one flag.
 /// At rest the cloth has a gentle fixed ripple; WaveAsync makes it flutter and sends a light sweep across it.
 /// Every part is a Border with a shape outline. Not GraphicsView or Shapes (Polygon, Ellipse): on Windows
 /// those are Win2D canvases, and inside moving, fading views (the holes) they left stale pieces on screen.

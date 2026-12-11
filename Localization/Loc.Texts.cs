@@ -7,7 +7,7 @@ public sealed partial class Loc
     {
         ["tr"] = new()
         {
-            ["Play"] = "Oyuna Başla", ["Settings"] = "Ayarlar", ["Developers"] = "Geliştiriciler", ["Back"] = "Geri", ["MainMenu"] = "Ana Menü", ["Tagline"] = "Bayrağı bul, puanları topla.", ["Language"] = "DİL", ["FlagChoice"] = "BAYRAK", ["Flag_tr"] = "Türkiye", ["Flag_us"] = "ABD", ["Flag_de"] = "Almanya", ["Flag_fr"] = "Fransa", ["Flag_it"] = "İtalya", ["Flag_ua"] = "Ukrayna", ["Flag_jp"] = "Japonya", ["NewRecordTrophy"] = "Rekor kupası", ["ResetRecord"] = "Rekorları Sıfırla", ["ResetRecordQuestion"] = "Liderlik tablosu ve rekorlar kalıcı olarak silinsin mi?", ["NoRecord"] = "Henüz rekor yok", ["Course"] = "BIL205 Dönem Ödevi · 2026",
+            ["Play"] = "Oyuna Başla", ["Settings"] = "Ayarlar", ["Developers"] = "Geliştiriciler", ["Back"] = "Geri", ["MainMenu"] = "Ana Menü", ["Tagline"] = "Bayrağı bul, puanları topla.", ["Language"] = "DİL", ["Flag_tr"] = "Türkiye", ["Flag_us"] = "ABD", ["Flag_de"] = "Almanya", ["Flag_fr"] = "Fransa", ["Flag_it"] = "İtalya", ["Flag_ua"] = "Ukrayna", ["Flag_jp"] = "Japonya", ["NewRecordTrophy"] = "Rekor kupası", ["ResetRecord"] = "Rekorları Sıfırla", ["ResetRecordQuestion"] = "Liderlik tablosu ve rekorlar kalıcı olarak silinsin mi?", ["NoRecord"] = "Henüz rekor yok", ["Course"] = "BIL205 Dönem Ödevi · 2026",
             ["AppName"] = "Bayrak Avı", ["AppCaption"] = "BAYRAK AVI",
             ["Points"] = "KAZANÇ", ["Tries"] = "HAK", ["Time"] = "SÜRE", ["Seconds"] = "sn",
             ["Record"] = "REKOR", ["NewRecord"] = "YENİ REKOR!",
@@ -19,9 +19,9 @@ public sealed partial class Loc
             ["FoundOnTry"] = "{0}. hakta buldun ({1} p)", ["GuessRight"] = "Tahmin doğru: +{0}", ["GuessWrong"] = "Tahmin yanlış: -{0}", ["NoGuess"] = "Tahmin yapılmadı",
             ["NextPlayer"] = "Sıradaki Oyuncu",
             ["Reset"] = "Sıfırla", ["ResetQuestion"] = "Liderlik tablosu ve rekorlar kalıcı olarak silinsin mi?", ["Cancel"] = "Vazgeç",
-            ["NoResults"] = "Bu modda henüz kimse oynamadı.", ["Close"] = "Kapat", ["AchievementsNoPlayer"] = "Başarımlar her oyuncuya ayrı tutulur. Önce bir oyun oyna.", ["ReturningPlayer"] = "Tekrar hoş geldin, {0}! {1} oyun · {2}/{3} başarım. Kaldığın yerden devam.", ["Games"] = "{0} oyun", ["RoundsCustom"] = "Özel: 1–20", ["LeaderboardSaved"] = "Bütün oyunlar kayıtlı, uygulama kapansa da silinmez.", ["Leaderboard"] = "Liderlik Tablosu",
+            ["NoResults"] = "Bu modda henüz kimse oynamadı.", ["Close"] = "Kapat", ["Next"] = "DEVAM", ["PickFlag"] = "Aranan bayrağı seç", ["AchievementsNoPlayer"] = "Başarımlar her oyuncuya ayrı tutulur. Önce bir oyun oyna.", ["ReturningPlayer"] = "Tekrar hoş geldin, {0}! {1} oyun · {2}/{3} başarım. Kaldığın yerden devam.", ["Games"] = "{0} oyun", ["RoundsCustom"] = "Özel: 1–20", ["LeaderboardSaved"] = "Bütün oyunlar kayıtlı, uygulama kapansa da silinmez.", ["Leaderboard"] = "Liderlik Tablosu",
             ["Rules"] = "Nasıl Oynanır",
-            ["RulesHide"] = "1. Bayrak, kapaklardan birinin altına saklanır.",
+            ["RulesHide"] = "1. Oyuna başlarken aranacak bayrağı seçersin; bayrak kapaklardan birinin altına saklanır.",
             ["RulesGuess"] = "2. İstersen ilk kapağı açmadan önce yerini tahmin et: doğruysa +50, yanlışsa -50.",
             ["RulesOpen"] = "3. Kapakları tek tek aç. Bayrağı ne kadar erken bulursan o kadar çok puan alırsın.",
             ["RulesLast"] = "4. Tek kapak kalınca bayrak orada olmak zorunda, o kapak kendiliğinden açılır.",
@@ -42,7 +42,7 @@ public sealed partial class Loc
         },
         ["en"] = new()
         {
-            ["Play"] = "Start Game", ["Settings"] = "Settings", ["Developers"] = "Developers", ["Back"] = "Back", ["MainMenu"] = "Main Menu", ["Tagline"] = "Find the flag, collect the points.", ["Language"] = "LANGUAGE", ["FlagChoice"] = "FLAG", ["Flag_tr"] = "Türkiye", ["Flag_us"] = "USA", ["Flag_de"] = "Germany", ["Flag_fr"] = "France", ["Flag_it"] = "Italy", ["Flag_ua"] = "Ukraine", ["Flag_jp"] = "Japan", ["NewRecordTrophy"] = "Record trophy", ["ResetRecord"] = "Reset Records", ["ResetRecordQuestion"] = "Delete the leaderboard and all records for good?", ["NoRecord"] = "No record yet", ["Course"] = "BIL205 Term Project · 2026",
+            ["Play"] = "Start Game", ["Settings"] = "Settings", ["Developers"] = "Developers", ["Back"] = "Back", ["MainMenu"] = "Main Menu", ["Tagline"] = "Find the flag, collect the points.", ["Language"] = "LANGUAGE", ["Flag_tr"] = "Türkiye", ["Flag_us"] = "USA", ["Flag_de"] = "Germany", ["Flag_fr"] = "France", ["Flag_it"] = "Italy", ["Flag_ua"] = "Ukraine", ["Flag_jp"] = "Japan", ["NewRecordTrophy"] = "Record trophy", ["ResetRecord"] = "Reset Records", ["ResetRecordQuestion"] = "Delete the leaderboard and all records for good?", ["NoRecord"] = "No record yet", ["Course"] = "BIL205 Term Project · 2026",
             ["AppName"] = "Flag Hunt", ["AppCaption"] = "FLAG HUNT",
             ["Points"] = "PRIZE", ["Tries"] = "TRY", ["Time"] = "TIME", ["Seconds"] = "s",
             ["Record"] = "BEST", ["NewRecord"] = "NEW RECORD!",
@@ -54,9 +54,9 @@ public sealed partial class Loc
             ["FoundOnTry"] = "Found on try {0} ({1} p)", ["GuessRight"] = "Right guess: +{0}", ["GuessWrong"] = "Wrong guess: -{0}", ["NoGuess"] = "No guess",
             ["NextPlayer"] = "Next Player",
             ["Reset"] = "Reset", ["ResetQuestion"] = "Delete the leaderboard and all records for good?", ["Cancel"] = "Cancel",
-            ["NoResults"] = "Nobody has played this mode yet.", ["Close"] = "Close", ["AchievementsNoPlayer"] = "Achievements are kept for each player. Play a game first.", ["ReturningPlayer"] = "Welcome back, {0}! {1} games · {2}/{3} achievements. You go on where you left off.", ["Games"] = "{0} games", ["RoundsCustom"] = "Custom: 1–20", ["LeaderboardSaved"] = "Every game is saved, even after closing the app.", ["Leaderboard"] = "Leaderboard",
+            ["NoResults"] = "Nobody has played this mode yet.", ["Close"] = "Close", ["Next"] = "NEXT", ["PickFlag"] = "Pick the flag to find", ["AchievementsNoPlayer"] = "Achievements are kept for each player. Play a game first.", ["ReturningPlayer"] = "Welcome back, {0}! {1} games · {2}/{3} achievements. You go on where you left off.", ["Games"] = "{0} games", ["RoundsCustom"] = "Custom: 1–20", ["LeaderboardSaved"] = "Every game is saved, even after closing the app.", ["Leaderboard"] = "Leaderboard",
             ["Rules"] = "How to Play",
-            ["RulesHide"] = "1. The flag is hidden under one of the lids.",
+            ["RulesHide"] = "1. Before a game you pick the flag to search for; it is hidden under one of the lids.",
             ["RulesGuess"] = "2. Before opening the first lid you may guess its spot: +50 if right, -50 if wrong.",
             ["RulesOpen"] = "3. Open the lids one by one. The sooner you find the flag, the more points you get.",
             ["RulesLast"] = "4. When only one lid is left, the flag must be there, so it opens by itself.",
@@ -77,7 +77,7 @@ public sealed partial class Loc
         },
         ["ru"] = new()
         {
-            ["Play"] = "Начать игру", ["Settings"] = "Настройки", ["Developers"] = "Разработчики", ["Back"] = "Назад", ["MainMenu"] = "Главное меню", ["Tagline"] = "Найди флаг, собери очки.", ["Language"] = "ЯЗЫК", ["FlagChoice"] = "ФЛАГ", ["Flag_tr"] = "Турция", ["Flag_us"] = "США", ["Flag_de"] = "Германия", ["Flag_fr"] = "Франция", ["Flag_it"] = "Италия", ["Flag_ua"] = "Украина", ["Flag_jp"] = "Япония", ["NewRecordTrophy"] = "Кубок рекорда", ["ResetRecord"] = "Сбросить рекорды", ["ResetRecordQuestion"] = "Удалить таблицу лидеров и все рекорды навсегда?", ["NoRecord"] = "Рекорда пока нет", ["Course"] = "BIL205 Курсовой проект · 2026",
+            ["Play"] = "Начать игру", ["Settings"] = "Настройки", ["Developers"] = "Разработчики", ["Back"] = "Назад", ["MainMenu"] = "Главное меню", ["Tagline"] = "Найди флаг, собери очки.", ["Language"] = "ЯЗЫК", ["Flag_tr"] = "Турция", ["Flag_us"] = "США", ["Flag_de"] = "Германия", ["Flag_fr"] = "Франция", ["Flag_it"] = "Италия", ["Flag_ua"] = "Украина", ["Flag_jp"] = "Япония", ["NewRecordTrophy"] = "Кубок рекорда", ["ResetRecord"] = "Сбросить рекорды", ["ResetRecordQuestion"] = "Удалить таблицу лидеров и все рекорды навсегда?", ["NoRecord"] = "Рекорда пока нет", ["Course"] = "BIL205 Курсовой проект · 2026",
             ["AppName"] = "Охота за флагом", ["AppCaption"] = "ОХОТА ЗА ФЛАГОМ",
             ["Points"] = "ПРИЗ", ["Tries"] = "ХОД", ["Time"] = "ВРЕМЯ", ["Seconds"] = "с",
             ["Record"] = "РЕКОРД", ["NewRecord"] = "НОВЫЙ РЕКОРД!",
@@ -89,9 +89,9 @@ public sealed partial class Loc
             ["FoundOnTry"] = "Найден с {0}-й попытки ({1} оч.)", ["GuessRight"] = "Прогноз верный: +{0}", ["GuessWrong"] = "Прогноз неверный: -{0}", ["NoGuess"] = "Без прогноза",
             ["NextPlayer"] = "Следующий игрок",
             ["Reset"] = "Сброс", ["ResetQuestion"] = "Удалить таблицу лидеров и все рекорды навсегда?", ["Cancel"] = "Отмена",
-            ["NoResults"] = "В этом режиме пока никто не играл.", ["Close"] = "Закрыть", ["AchievementsNoPlayer"] = "Достижения хранятся для каждого игрока. Сначала сыграй.", ["ReturningPlayer"] = "С возвращением, {0}! Игр: {1} · достижений {2}/{3}. Продолжаешь с того же места.", ["Games"] = "игр: {0}", ["RoundsCustom"] = "Своё: 1–20", ["LeaderboardSaved"] = "Все игры сохраняются, даже после закрытия.", ["Leaderboard"] = "Таблица лидеров",
+            ["NoResults"] = "В этом режиме пока никто не играл.", ["Close"] = "Закрыть", ["Next"] = "ДАЛЕЕ", ["PickFlag"] = "Выбери флаг для поиска", ["AchievementsNoPlayer"] = "Достижения хранятся для каждого игрока. Сначала сыграй.", ["ReturningPlayer"] = "С возвращением, {0}! Игр: {1} · достижений {2}/{3}. Продолжаешь с того же места.", ["Games"] = "игр: {0}", ["RoundsCustom"] = "Своё: 1–20", ["LeaderboardSaved"] = "Все игры сохраняются, даже после закрытия.", ["Leaderboard"] = "Таблица лидеров",
             ["Rules"] = "Как играть",
-            ["RulesHide"] = "1. Флаг прячется под одной из крышек.",
+            ["RulesHide"] = "1. Перед игрой выбираешь флаг для поиска; он прячется под одной из крышек.",
             ["RulesGuess"] = "2. До первой крышки можно угадать, где он: верно +50, неверно -50.",
             ["RulesOpen"] = "3. Открывай крышки по одной. Чем раньше найдёшь флаг, тем больше очков.",
             ["RulesLast"] = "4. Когда остаётся одна крышка, флаг точно под ней, и она открывается сама.",
@@ -112,7 +112,7 @@ public sealed partial class Loc
         },
         ["de"] = new()
         {
-            ["Play"] = "Spiel starten", ["Settings"] = "Einstellungen", ["Developers"] = "Entwickler", ["Back"] = "Zurück", ["MainMenu"] = "Hauptmenü", ["Tagline"] = "Finde die Flagge, sammle Punkte.", ["Language"] = "SPRACHE", ["FlagChoice"] = "FLAGGE", ["Flag_tr"] = "Türkei", ["Flag_us"] = "USA", ["Flag_de"] = "Deutschland", ["Flag_fr"] = "Frankreich", ["Flag_it"] = "Italien", ["Flag_ua"] = "Ukraine", ["Flag_jp"] = "Japan", ["NewRecordTrophy"] = "Rekordpokal", ["ResetRecord"] = "Rekorde löschen", ["ResetRecordQuestion"] = "Bestenliste und alle Rekorde endgültig löschen?", ["NoRecord"] = "Noch kein Rekord", ["Course"] = "BIL205 Semesterprojekt · 2026",
+            ["Play"] = "Spiel starten", ["Settings"] = "Einstellungen", ["Developers"] = "Entwickler", ["Back"] = "Zurück", ["MainMenu"] = "Hauptmenü", ["Tagline"] = "Finde die Flagge, sammle Punkte.", ["Language"] = "SPRACHE", ["Flag_tr"] = "Türkei", ["Flag_us"] = "USA", ["Flag_de"] = "Deutschland", ["Flag_fr"] = "Frankreich", ["Flag_it"] = "Italien", ["Flag_ua"] = "Ukraine", ["Flag_jp"] = "Japan", ["NewRecordTrophy"] = "Rekordpokal", ["ResetRecord"] = "Rekorde löschen", ["ResetRecordQuestion"] = "Bestenliste und alle Rekorde endgültig löschen?", ["NoRecord"] = "Noch kein Rekord", ["Course"] = "BIL205 Semesterprojekt · 2026",
             ["AppName"] = "Flaggenjagd", ["AppCaption"] = "FLAGGENJAGD",
             ["Points"] = "GEWINN", ["Tries"] = "ZUG", ["Time"] = "ZEIT", ["Seconds"] = "s",
             ["Record"] = "REKORD", ["NewRecord"] = "NEUER REKORD!",
@@ -124,9 +124,9 @@ public sealed partial class Loc
             ["FoundOnTry"] = "Im {0}. Versuch gefunden ({1} P.)", ["GuessRight"] = "Tipp richtig: +{0}", ["GuessWrong"] = "Tipp falsch: -{0}", ["NoGuess"] = "Kein Tipp",
             ["NextPlayer"] = "Nächster Spieler",
             ["Reset"] = "Zurücksetzen", ["ResetQuestion"] = "Bestenliste und alle Rekorde endgültig löschen?", ["Cancel"] = "Abbrechen",
-            ["NoResults"] = "In diesem Modus hat noch niemand gespielt.", ["Close"] = "Schließen", ["AchievementsNoPlayer"] = "Erfolge werden für jeden Spieler einzeln gespeichert. Spiele zuerst eine Runde.", ["ReturningPlayer"] = "Willkommen zurück, {0}! {1} Spiele · {2}/{3} Erfolge. Es geht weiter, wo du aufgehört hast.", ["Games"] = "{0} Spiele", ["RoundsCustom"] = "Eigene: 1–20", ["LeaderboardSaved"] = "Alle Spiele bleiben gespeichert, auch nach dem Schließen.", ["Leaderboard"] = "Bestenliste",
+            ["NoResults"] = "In diesem Modus hat noch niemand gespielt.", ["Close"] = "Schließen", ["Next"] = "WEITER", ["PickFlag"] = "Wähle die gesuchte Flagge", ["AchievementsNoPlayer"] = "Erfolge werden für jeden Spieler einzeln gespeichert. Spiele zuerst eine Runde.", ["ReturningPlayer"] = "Willkommen zurück, {0}! {1} Spiele · {2}/{3} Erfolge. Es geht weiter, wo du aufgehört hast.", ["Games"] = "{0} Spiele", ["RoundsCustom"] = "Eigene: 1–20", ["LeaderboardSaved"] = "Alle Spiele bleiben gespeichert, auch nach dem Schließen.", ["Leaderboard"] = "Bestenliste",
             ["Rules"] = "Spielregeln",
-            ["RulesHide"] = "1. Die Flagge wird unter einem der Deckel versteckt.",
+            ["RulesHide"] = "1. Vor dem Spiel wählst du die gesuchte Flagge; sie wird unter einem der Deckel versteckt.",
             ["RulesGuess"] = "2. Vor dem ersten Deckel darfst du tippen, wo sie liegt: richtig +50, falsch -50.",
             ["RulesOpen"] = "3. Öffne die Deckel nacheinander. Je früher du die Flagge findest, desto mehr Punkte.",
             ["RulesLast"] = "4. Bleibt nur ein Deckel übrig, muss die Flagge dort sein: er öffnet sich von selbst.",

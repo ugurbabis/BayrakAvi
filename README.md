@@ -32,10 +32,10 @@ Joker kullanıldıktan sonra o turda tahmin yapılamaz; önceden yapılan tahmin
 
 - Zorluk (4, 6 veya 9 kapak) ve tur sayısı (1, 3, 5 ya da 1–20 arası yazılarak); çok turda puanlar toplanır.
 - Birden fazla oyuncu sırayla oynar. İsim bir hesaptır: aynı isimle (büyük/küçük harf fark etmez) giren oyuncu kendi oyunlarından ve başarımlarından devam eder.
-- **Liderlik tablosu:** bütün oyunlar cihaza kaydedilir, uygulama kapansa da kalır. Her zorluk ve tur sayısı için ayrı sıralama, her oyuncu en iyi oyunuyla bir kez: puana, eşitlikte süreye göre. Birincinin yanında kupa durur.
+- **Liderlik tablosu:** bütün oyunlar cihaza kaydedilir, uygulama kapansa da kalır. Her zorluk ve tur sayısı için ayrı sıralama, her oyuncu en iyi oyunuyla bir kez: puana, eşitlikte süreye göre. Birincinin yanında kupa durur; her satırda o oyunda aranan bayrak görünür.
 - Rekor, o modun liderlik tablosundaki birincidir. Rekor için puan 0'dan büyük olmalı; eşit puanda daha kısa süre rekoru alır.
 - 8 başarım (rozet). Tahmin serisi her oyuncu için ayrı sayılır.
-- 7 bayraktan biri seçilebilir: Türkiye, ABD, Almanya, Fransa, İtalya, Ukrayna, Japonya.
+- Oyuna başlarken, isimden sonra aranacak bayrak seçilir (7 bayrak): Türkiye, ABD, Almanya, Fransa, İtalya, Ukrayna, Japonya.
 - 4 dil: Türkçe, English, Русский, Deutsch.
 - Piksel sanat tasarımı: kapak, toz ve kupa animasyonları Blender'da çizildi; ses efektleri koddan üretildi.
 

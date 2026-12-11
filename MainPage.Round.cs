@@ -4,12 +4,15 @@ using BayrakAvi.Services;
 
 namespace BayrakAvi;
 
-// A player's game, round by round: name -> shuffle -> guess -> open lids -> flag found. Also the jokers.
+// A player's game, round by round: name -> flag to search for -> shuffle -> guess -> open lids -> flag found. Also the jokers.
 public partial class MainPage
 {
+    string pendingPlayer = "";   // the name typed on the first card, until the flag is picked
+
+    /// <summary>Step 1, the name card: check the name, then ask for the flag.</summary>
     void OnStartClicked(object? sender, EventArgs e)
     {
-        if (CurrentCard() != StartCard) return;   // Enter and a click together: start once
+        if (CurrentCard() != StartCard) return;   // Enter and a click together: act once
         string player = string.Join(' ', (NameEntry.Text ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries));
         NameError.IsVisible = player.Length == 0;
         if (player.Length == 0) return;
@@ -17,9 +20,19 @@ public partial class MainPage
         // A name is an account: a known name (any case) goes on with that player's games and badges,
         // written the way it was first written.
         if (Leaderboard.GamesOf(player).FirstOrDefault() is { } first) player = first.Name;
-        GameSettings.LastPlayer = player;
+        pendingPlayer = player;
+        FlagCardPlayer.Text = player;
+        ShowCard(FlagCard);
+    }
 
-        session.Start(player, GameSettings.Rounds);
+    void OnFlagBackClicked(object? sender, EventArgs e) => ShowCard(StartCard);
+
+    /// <summary>Step 2, the flag card: the flag is already chosen in <see cref="GameSettings.FlagCode"/>; start.</summary>
+    void OnFlagStartClicked(object? sender, EventArgs e)
+    {
+        if (CurrentCard() != FlagCard) return;   // a double click: start once
+        GameSettings.LastPlayer = pendingPlayer;
+        session.Start(pendingPlayer, GameSettings.Rounds);
         clock.Reset();
         TimeLabel.Text = "0.0";
         StartRound();
@@ -97,7 +110,7 @@ public partial class MainPage
 
         if (session.IsFinished)
         {
-            var result = new PlayerResult(session.Player, session.Total, clock.Elapsed, GameSettings.Mode, DateTime.Now);
+            var result = new PlayerResult(session.Player, session.Total, clock.Elapsed, GameSettings.Mode, DateTime.Now, GameSettings.FlagCode);
             newRecord = Leaderboard.Add(result);   // saved on the device at once
             RefreshBest();
             earned.AddRange(Achievements.AfterGame(session.Player, session.Rounds, newRecord, session.JokersUsed));
