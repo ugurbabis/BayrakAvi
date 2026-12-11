@@ -8,6 +8,9 @@ public record LeaderboardRow(int Rank, string Name, int Score, string Detail, Co
 {
     static readonly Color[] Medals = [Color.FromArgb("#F2C14E"), Color.FromArgb("#C9D1CE"), Color.FromArgb("#C98B5B")];
 
+    // Games saved before flags were kept, or with a flag no longer offered, count as Turkey.
+    static string FlagOf(PlayerResult r) => FlagDesign.All.FirstOrDefault(f => f.Code == r.Flag)?.Code ?? FlagDesign.All[0].Code;
+
     /// <summary>Rows for one mode: one per player (their best game), best first.</summary>
     public static List<LeaderboardRow> From(IEnumerable<PlayerResult> results, string mode)
     {
@@ -18,10 +21,10 @@ public record LeaderboardRow(int Rank, string Name, int Score, string Detail, Co
                 i + 1,
                 r.Name,
                 r.Score,
-                $"{T[$"Flag_{r.Flag ?? FlagDesign.All[0].Code}"]} · {T.Format("Games", games.Count(g => Ranking.SamePlayer(g.Name, r.Name)))} · {r.Duration.TotalSeconds:0.0} {T["Seconds"]}",
+                $"{T[$"Flag_{FlagOf(r)}"]} · {T.Format("Games", games.Count(g => Ranking.SamePlayer(g.Name, r.Name)))} · {r.Duration.TotalSeconds:0.0} {T["Seconds"]}",
                 i < Medals.Length ? Medals[i] : (Color)Application.Current!.Resources["CardBorder"],
                 i == 0,
-                r.Flag ?? FlagDesign.All[0].Code))
+                FlagOf(r)))
             .ToList();
     }
 }

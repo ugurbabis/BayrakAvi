@@ -37,6 +37,7 @@ public sealed partial class Loc : INotifyPropertyChanged
 
 /// <summary>XAML shortcut: Text="{l:T Start}" binds to Loc.Instance["Start"].</summary>
 [ContentProperty(nameof(Key))]
+[AcceptEmptyServiceProvider]   // it reads nothing from the XAML parser, so the compiled XAML can skip building one
 public sealed class TExtension : IMarkupExtension<BindingBase>
 {
     public string Key { get; set; } = "";

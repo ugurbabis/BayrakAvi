@@ -32,7 +32,12 @@ public static class GameSettings
     /// <summary>The flag hidden in the holes, a <see cref="FlagDesign"/> code. Turkey by default.</summary>
     public static string FlagCode
     {
-        get => Preferences.Default.Get("flag", FlagDesign.All[0].Code);
+        // A flag no longer offered (Azerbaijan in older versions) falls back to Turkey.
+        get
+        {
+            string code = Preferences.Default.Get("flag", "");
+            return FlagDesign.All.Any(f => f.Code == code) ? code : FlagDesign.All[0].Code;
+        }
         set
         {
             Preferences.Default.Set("flag", value);

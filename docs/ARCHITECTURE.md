@@ -27,7 +27,7 @@ Kurallar MAUI'ye bağlı değildir. Bu yüzden `BayrakAvi.Tests` onları pencere
 | `Models/AchievementRules.cs` | Hangi başarımın ne zaman kazanıldığı (yalnızca kural, kayıt yok). |
 | `Models/PlayerResult.cs` | Biten bir oyun (isim, puan, süre, mod, tarih, aranan bayrak) ve `Ranking`: sıralama, modun rekoru, iki ismin aynı oyuncu olup olmadığı. |
 | `Models/FlagDesign.cs`, `LeaderboardRow.cs` | Bayrak çizimleri, liderlik tablosunun ekrandaki satırları. |
-| `Services/GameSettings.cs` | Ayarlar (zorluk, tur, ses, bayrak), cihazda `Preferences` ile saklanır. |
+| `Services/GameSettings.cs` | Ayarlar (zorluk, tur, ses), son seçilen bayrak ve son oyuncu; cihazda `Preferences` ile saklanır. |
 | `Services/Leaderboard.cs` | Bütün oyunları JSON olarak cihaza yazar, uygulama kapansa da kalır. Rekor = modun birincisi. Eski sürümün rekorlarını ilk açılışta tabloya taşır. |
 | `Services/Achievements.cs` | Her oyuncunun açtığı başarımları ayrı saklar. Kararı `AchievementRules`'a sorar. |
 | `Services/Sfx.cs` | Ses efektleri (Windows'ta çalar). |

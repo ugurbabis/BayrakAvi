@@ -5,4 +5,17 @@
     xmlns:maui="using:Microsoft.Maui"
     xmlns:local="using:BayrakAvi.WinUI">
 
+    <!-- WinUI paints focus lines (e.g. under a text box) in the Windows accent colour, which differs on
+         every PC (red, blue...). Inside this app the accent is the game's green. -->
+    <maui:MauiWinUIApplication.Resources>
+        <ResourceDictionary>
+            <Color x:Key="SystemAccentColor">#4CC44C</Color>
+            <Color x:Key="SystemAccentColorLight1">#6BD16B</Color>
+            <Color x:Key="SystemAccentColorLight2">#4CC44C</Color>
+            <Color x:Key="SystemAccentColorLight3">#9BE09B</Color>
+            <Color x:Key="SystemAccentColorDark1">#3FA83F</Color>
+            <Color x:Key="SystemAccentColorDark2">#338A33</Color>
+            <Color x:Key="SystemAccentColorDark3">#276B27</Color>
+        </ResourceDictionary>
+    </maui:MauiWinUIApplication.Resources>
 </maui:MauiWinUIApplication>
