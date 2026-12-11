@@ -4,3 +4,6 @@ obj/
 *.user
 *.suo
 anti-slop/
+
+# Blender renders from Tools/blender scenes
+Tools/blender/render/
