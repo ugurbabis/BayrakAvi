@@ -30,12 +30,23 @@ public class RankingTests
     }
 
     [Theory]
-    [InlineData("Ada", true)]
-    [InlineData("ada", true)]       // case does not make a new name
-    [InlineData("  Ada ", true)]    // nor spaces around it
-    [InlineData("Ada2", false)]
-    public void Names_are_unique(string name, bool taken) =>
-        Assert.Equal(taken, Ranking.IsNameTaken([Game("Ada", 50, 9)], name));
+    [InlineData("Ada", "ada")]
+    [InlineData("Ada", "  ADA ")]           // case and spaces around do not make a new player
+    [InlineData("Ali Can", "ali   can")]    // nor extra spaces inside
+    [InlineData("İsmail", "ismail")]        // Turkish keyboard
+    [InlineData("ISMAIL", "ismail")]        // English keyboard
+    [InlineData("Işık", "IŞIK")]
+    public void Same_name_in_any_case_is_the_same_player(string a, string b) => Assert.True(Ranking.SamePlayer(a, b));
+
+    [Fact]
+    public void Different_names_are_different_players() => Assert.False(Ranking.SamePlayer("Ada", "Ada2"));
+
+    [Fact]
+    public void The_leaderboard_shows_each_player_once_with_their_best_game()
+    {
+        var rows = Ranking.BestPerPlayer([Game("Ada", 50, 9), Game("ada", 100, 12), Game("Can", 75, 5)]);
+        Assert.Equal([100, 75], rows.Select(r => r.Score));
+    }
 
     [Fact]
     public void Mode_is_holes_by_rounds() => Assert.Equal((9, 12), Ranking.ParseMode("9x12"));

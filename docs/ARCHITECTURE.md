@@ -25,11 +25,11 @@ Kurallar MAUI'ye bağlı değildir. Bu yüzden `BayrakAvi.Tests` onları pencere
 | `Models/GameSession.cs` | **Bir oyuncunun oyunu.** İsim, tur puanları, toplam, jokerlerin kalan hakları. |
 | `Models/RecordRules.cs` | Yeni rekor kuralı: daha yüksek puan, ya da eşit puan ve daha kısa süre. |
 | `Models/AchievementRules.cs` | Hangi başarımın ne zaman kazanıldığı (yalnızca kural, kayıt yok). |
-| `Models/PlayerResult.cs` | Biten bir oyun (isim, puan, süre, mod, tarih) ve `Ranking`: sıralama, modun rekoru, isim alınmış mı. |
+| `Models/PlayerResult.cs` | Biten bir oyun (isim, puan, süre, mod, tarih) ve `Ranking`: sıralama, modun rekoru, iki ismin aynı oyuncu olup olmadığı. |
 | `Models/FlagDesign.cs`, `LeaderboardRow.cs` | Bayrak çizimleri, liderlik tablosunun ekrandaki satırları. |
 | `Services/GameSettings.cs` | Ayarlar (zorluk, tur, ses, bayrak), cihazda `Preferences` ile saklanır. |
 | `Services/Leaderboard.cs` | Bütün oyunları JSON olarak cihaza yazar, uygulama kapansa da kalır. Rekor = modun birincisi. Eski sürümün rekorlarını ilk açılışta tabloya taşır. |
-| `Services/Achievements.cs` | Açılan başarımları saklar. Kararı `AchievementRules`'a sorar. |
+| `Services/Achievements.cs` | Her oyuncunun açtığı başarımları ayrı saklar. Kararı `AchievementRules`'a sorar. |
 | `Services/Sfx.cs` | Ses efektleri (Windows'ta çalar). |
 | `MainPage.xaml` | Bütün ekranın düzeni: oyun alanı ve üstündeki kartlar. |
 | `MainPage.xaml.cs` | Ortak durum, açılış, hangi kartın görüneceği, klavye eylemleri. |
@@ -47,7 +47,7 @@ Kurallar MAUI'ye bağlı değildir. Bu yüzden `BayrakAvi.Tests` onları pencere
 
 ## Bir tur nasıl akar?
 
-1. **Başla** (`OnStartClicked`): isim boşsa ya da liderlik tablosunda varsa oyun başlamaz. Yoksa `session.Start(isim, turSayısı)` çağrılır ve saat sıfırlanır.
+1. **Başla** (`OnStartClicked`): isim boşsa oyun başlamaz. İsim daha önce oynadıysa o hesaptan devam edilir (ilk yazıldığı biçimiyle). Sonra `session.Start(isim, turSayısı)` çağrılır ve saat sıfırlanır.
 2. **Tur başlar** (`StartRound`):
    - `game.NewRound(delikSayısı)` bayrağı rastgele bir deliğe saklar.
    - Kapaklar sallanır, sonra saat başlar.
@@ -83,7 +83,7 @@ Puan = deneme puanı (1. deneme 100, son deneme 25) ± 50 tahmin bonusu.
 | `GameEngineTests` | Puan tablosu, tahmin, jokerler, son kapak |
 | `GameSessionTests` | Tur toplamı, oyunun bitişi, jokerlerin oyun boyu tek kullanımı |
 | `RecordRulesTests` | Rekor ve eşitlikte süre kuralı |
-| `RankingTests` | Sıralama, modun rekoru, benzersiz isim |
+| `RankingTests` | Sıralama, modun rekoru, aynı isim = aynı oyuncu |
 | `AchievementRulesTests` | Seri sayacı ve başarım koşulları |
 
 ## Mülakatta sorulabilecekler
@@ -97,8 +97,8 @@ Tek sınıf, ama her dosyanın bir görevi var (`partial class`). Tur akışı, 
 **Veriler nerede saklanıyor?**
 MAUI `Preferences` ile cihazda, `Services/` içindeki sınıflarda. Liderlik tablosu JSON olarak saklanır ve uygulama kapansa da kalır; yalnızca Sıfırla veya Rekorları Sıfırla siler.
 
-**Aynı isim neden kabul edilmiyor?**
-Tablodaki her satır bir kişidir. `Ranking.IsNameTaken` ismi boşlukları atıp büyük/küçük harfe bakmadan karşılaştırır.
+**Aynı isimle girince ne oluyor?**
+İsim bir hesaptır. `Ranking.NameKey` ismi boşlukları sadeleştirip küçük harfe çevirir; I, ı, İ ve i aynı harf sayılır. Böylece "İsmail", "ISMAIL" ve "ismail" aynı oyuncudur. Oyuncunun oyunları liderlik tablosunda, başarımları ve tahmin serisi de kendi anahtarlarında (`achievements_ismail` gibi) devam eder. Tabloda her oyuncu en iyi oyunuyla bir kez görünür.
 
 **Dil değişince ne oluyor?**
 `Loc.Instance` dili değiştirir ve `PropertyChanged` yayar. XAML'deki metinler kendiliğinden yenilenir. Koddan yazılan metinleri `OnLanguageChanged` yeniler.

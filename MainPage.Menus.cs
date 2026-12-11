@@ -30,16 +30,19 @@ public partial class MainPage
 
     void OnAchievementsClicked(object? sender, EventArgs e)
     {
-        AchievementsCount.Text = T.Format("AchievementsCount", Achievements.UnlockedCount, Achievements.All.Length);
+        // Badges belong to a player: show those of the one playing, or of the last one.
+        string player = session.Player.Length > 0 ? session.Player : GameSettings.LastPlayer;
+        AchievementsCount.Text = player.Length == 0
+            ? T["AchievementsNoPlayer"]
+            : $"{player} · {T.Format("AchievementsCount", Achievements.UnlockedCount(player), Achievements.All.Length)}";
         AchievementList.Clear();
-        foreach (var id in Achievements.All) AchievementList.Add(AchievementRow(id));
+        foreach (var id in Achievements.All) AchievementList.Add(AchievementRow(player.Length > 0 && Achievements.IsUnlocked(player, id), id));
         ShowCard(AchievementsCard);
     }
 
     /// <summary>A badge row: cup (or lock) icon, name and how to earn it. Locked ones are dimmed.</summary>
-    static Border AchievementRow(string id)
+    static Border AchievementRow(bool unlocked, string id)
     {
-        bool unlocked = Achievements.IsUnlocked(id);
         var row = new Grid { ColumnDefinitions = [new(GridLength.Auto), new(GridLength.Star)], ColumnSpacing = 12 };
         row.Add(unlocked
             ? new Image { Source = "trophy_00.png", WidthRequest = 36, HeightRequest = 36 }
@@ -63,6 +66,7 @@ public partial class MainPage
     {
         NameEntry.Text = "";
         NameError.IsVisible = false;
+        NameInfo.IsVisible = false;
         ShowCard(StartCard);
     }
 
@@ -94,6 +98,7 @@ public partial class MainPage
     {
         if (!await DisplayAlertAsync(T["ResetRecord"], T["ResetRecordQuestion"], T["ResetRecord"], T["Cancel"]))
             return;
+        Achievements.ForgetAllPlayers();
         Leaderboard.Clear();
         RefreshBest();
     }

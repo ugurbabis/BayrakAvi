@@ -3,67 +3,67 @@ using BayrakAvi.Models;
 namespace BayrakAvi.Services;
 
 /// <summary>
-/// Badges the player has unlocked, saved on the device (Preferences).
+/// Badges each player (account = name, see <see cref="Ranking.NameKey"/>) has unlocked, saved on the device.
 /// Which badge a round earns is decided in <see cref="AchievementRules"/>; this class only remembers.
 /// </summary>
 public static class Achievements
 {
     public static string[] All => AchievementRules.All;
 
-    public static bool IsUnlocked(string id) => Unlocked.Contains(id);
+    public static bool IsUnlocked(string player, string id) => Unlocked(player).Contains(id);
 
-    public static int UnlockedCount => All.Count(IsUnlocked);
+    public static int UnlockedCount(string player) => All.Count(id => IsUnlocked(player, id));
 
     /// <summary>Records a finished round. Returns the badges unlocked just now.</summary>
-    public static List<string> AfterRound(GameEngine round, string flagCode, string player)
+    public static List<string> AfterRound(string player, GameEngine round, string flagCode)
     {
-        int streak = AchievementRules.NextGuessStreak(GetGuessStreak(player), round.GuessPoints);
-        SetGuessStreak(player, streak);
+        int streak = AchievementRules.NextGuessStreak(Preferences.Default.Get(Key("guess_streak", player), 0), round.GuessPoints);
+        Preferences.Default.Set(Key("guess_streak", player), streak);
 
-        var flags = FlagsFound;
+        var flags = ReadSet(Key("flags_found", player));
         flags.Add(flagCode);
-        FlagsFound = flags;
+        WriteSet(Key("flags_found", player), flags);
         bool allFlags = FlagDesign.All.All(f => flags.Contains(f.Code));
 
-        return Unlock(AchievementRules.ForRound(round, streak, allFlags));
+        return Unlock(player, AchievementRules.ForRound(round, streak, allFlags));
     }
 
     /// <summary>Records a finished game (all its rounds). Returns the badges unlocked just now.</summary>
-    public static List<string> AfterGame(int rounds, bool newRecord, bool jokersUsed) =>
-        Unlock(AchievementRules.ForGame(rounds, newRecord, jokersUsed));
+    public static List<string> AfterGame(string player, int rounds, bool newRecord, bool jokersUsed) =>
+        Unlock(player, AchievementRules.ForGame(rounds, newRecord, jokersUsed));
 
-    static List<string> Unlock(IEnumerable<string> ids)
+    /// <summary>Deletes the progress of every player (with Reset).</summary>
+    public static void ForgetAllPlayers()
     {
-        var unlocked = Unlocked;
+        foreach (string player in ReadSet("players"))
+            foreach (string what in new[] { "achievements", "flags_found", "guess_streak" })
+                Preferences.Default.Remove($"{what}_{player}");
+        Preferences.Default.Remove("players");
+    }
+
+    static List<string> Unlock(string player, IEnumerable<string> ids)
+    {
+        var unlocked = Unlocked(player);
         var fresh = ids.Distinct().Where(id => !unlocked.Contains(id)).ToList();
         if (fresh.Count == 0) return fresh;
         unlocked.UnionWith(fresh);
-        Unlocked = unlocked;
+        WriteSet(Key("achievements", player), unlocked);
         return fresh;
     }
 
-    static HashSet<string> Unlocked
-    {
-        get => ReadSet("achievements");
-        set => WriteSet("achievements", value);
-    }
+    static HashSet<string> Unlocked(string player) => ReadSet(Key("achievements", player));
 
-    static HashSet<string> FlagsFound
+    // e.g. "achievements_ismail". Every player who gets a key is listed under "players", so Reset can find them.
+    static string Key(string what, string player)
     {
-        get => ReadSet("flags_found");
-        set => WriteSet("flags_found", value);
+        string name = Ranking.NameKey(player);
+        var players = ReadSet("players");
+        if (players.Add(name)) WriteSet("players", players);
+        return $"{what}_{name}";
     }
 
     static HashSet<string> ReadSet(string key) =>
         [.. Preferences.Default.Get(key, "").Split(',', StringSplitOptions.RemoveEmptyEntries)];
 
     static void WriteSet(string key, HashSet<string> value) => Preferences.Default.Set(key, string.Join(',', value));
-
-    // Correct guesses in a row by one player (same name = same player), across rounds and games.
-    // Kept per player: several people take turns on one device.
-    static int GetGuessStreak(string player) => Preferences.Default.Get(StreakKey(player), 0);
-
-    static void SetGuessStreak(string player, int value) => Preferences.Default.Set(StreakKey(player), value);
-
-    static string StreakKey(string player) => $"guess_streak_{player.Trim().ToLowerInvariant()}";
 }

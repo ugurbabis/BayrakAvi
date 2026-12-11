@@ -43,6 +43,13 @@ public static class GameSettings
     /// <summary>Raised when the player picks another flag, so every FlagView can redraw.</summary>
     public static event EventHandler? FlagChanged;
 
+    /// <summary>The name that played last: the Achievements card shows this player's badges.</summary>
+    public static string LastPlayer
+    {
+        get => Preferences.Default.Get("last_player", "");
+        set => Preferences.Default.Set("last_player", value);
+    }
+
     /// <summary>Records are kept per mode, e.g. "4x1" = 4 holes, 1 round.</summary>
     public static string Mode => $"{HoleCount}x{Rounds}";
 }

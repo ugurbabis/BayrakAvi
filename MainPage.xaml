@@ -172,8 +172,11 @@
                     <Label Text="{l:T Ready}" Style="{StaticResource Title}" />
                     <Label Text="{l:T Intro}" Style="{StaticResource MutedText}" />
                     <Label Text="{l:T Player}" Style="{StaticResource Caption}" Margin="0,8,0,0" />
-                    <Entry x:Name="NameEntry" Placeholder="{l:T NamePlaceholder}" MaxLength="16" Completed="OnStartClicked" />
-                    <Label x:Name="NameError" TextColor="{StaticResource Orange}" IsVisible="False" />
+                    <Entry x:Name="NameEntry" Placeholder="{l:T NamePlaceholder}" MaxLength="16" Completed="OnStartClicked"
+                           TextChanged="OnNameChanged" />
+                    <Label x:Name="NameError" Text="{l:T NameError}" TextColor="{StaticResource Orange}" IsVisible="False" />
+                    <!-- a known name: "welcome back", that player's games and badges go on -->
+                    <Label x:Name="NameInfo" TextColor="{StaticResource Accent}" IsVisible="False" />
                     <Button Text="{l:T Start}" Style="{StaticResource PrimaryButton}" Clicked="OnStartClicked" />
                     <Button Text="{l:T Back}" Style="{StaticResource GhostButton}" Clicked="OnBackToMenuClicked" />
                 </VerticalStackLayout>

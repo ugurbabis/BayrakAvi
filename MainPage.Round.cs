@@ -10,13 +10,14 @@ public partial class MainPage
     void OnStartClicked(object? sender, EventArgs e)
     {
         if (CurrentCard() != StartCard) return;   // Enter and a click together: start once
-        string player = NameEntry.Text?.Trim() ?? "";
-        string? error = player.Length == 0 ? "NameError"
-            : Leaderboard.IsNameTaken(player) ? "NameTaken"   // names are unique on the leaderboard
-            : null;
-        NameError.Text = error is null ? "" : T[error];
-        NameError.IsVisible = error is not null;
-        if (error is not null) return;
+        string player = string.Join(' ', (NameEntry.Text ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries));
+        NameError.IsVisible = player.Length == 0;
+        if (player.Length == 0) return;
+
+        // A name is an account: a known name (any case) goes on with that player's games and badges,
+        // written the way it was first written.
+        if (Leaderboard.GamesOf(player).FirstOrDefault() is { } first) player = first.Name;
+        GameSettings.LastPlayer = player;
 
         session.Start(player, GameSettings.Rounds);
         clock.Reset();
@@ -92,20 +93,33 @@ public partial class MainPage
         ticker.Stop();
         session.EndRound(game.Score);
         bool newRecord = false;
-        var earned = Achievements.AfterRound(game, GameSettings.FlagCode, session.Player);
+        var earned = Achievements.AfterRound(session.Player, game, GameSettings.FlagCode);
 
         if (session.IsFinished)
         {
             var result = new PlayerResult(session.Player, session.Total, clock.Elapsed, GameSettings.Mode, DateTime.Now);
             newRecord = Leaderboard.Add(result);   // saved on the device at once
             RefreshBest();
-            earned.AddRange(Achievements.AfterGame(session.Rounds, newRecord, session.JokersUsed));
+            earned.AddRange(Achievements.AfterGame(session.Player, session.Rounds, newRecord, session.JokersUsed));
         }
 
         FillResultCard(newRecord);
         await Task.Delay(1400);   // let the flag rise first
         if (id != flow) return;   // left to the menu meanwhile: the game is over, no card
         await ShowResultCardAsync(newRecord, earned);
+    }
+
+    /// <summary>While the name is typed: a known name shows that the player goes on with their account.</summary>
+    void OnNameChanged(object? sender, TextChangedEventArgs e)
+    {
+        NameError.IsVisible = false;
+        var games = Leaderboard.GamesOf(e.NewTextValue ?? "");
+        NameInfo.IsVisible = games.Count > 0;
+        if (games.Count > 0)
+        {
+            string name = games[0].Name;
+            NameInfo.Text = T.Format("ReturningPlayer", name, games.Count, Achievements.UnlockedCount(name), Achievements.All.Length);
+        }
     }
 
     void StopClock()

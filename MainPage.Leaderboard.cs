@@ -48,12 +48,13 @@ public partial class MainPage
         if (cardBeforeLeaderboard is null && ticker.IsRunning) clock.Start();   // resume a paused round
     }
 
-    /// <summary>Reset: deletes the saved leaderboard and records for good (after asking), and ends a game.</summary>
+    /// <summary>Reset: deletes the saved leaderboard, records and players' badges for good (after asking), and ends a game.</summary>
     async void OnResetClicked(object? sender, EventArgs e)
     {
         if (!await DisplayAlertAsync(T["Reset"], T["ResetQuestion"], T["Reset"], T["Cancel"]))
             return;
 
+        Achievements.ForgetAllPlayers();
         Leaderboard.Clear();
         RefreshBest();
         StopClock();

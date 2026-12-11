@@ -7,18 +7,17 @@ public record LeaderboardRow(int Rank, string Name, int Score, string Detail, Co
 {
     static readonly Color[] Medals = [Color.FromArgb("#F2C14E"), Color.FromArgb("#C9D1CE"), Color.FromArgb("#C98B5B")];
 
-    /// <summary>Rows for one mode, best first.</summary>
+    /// <summary>Rows for one mode: one per player (their best game), best first.</summary>
     public static List<LeaderboardRow> From(IEnumerable<PlayerResult> results, string mode)
     {
         var T = Loc.Instance;
-        return Ranking.Sort(results.Where(r => r.Mode == mode))
+        var games = results.Where(r => r.Mode == mode).ToList();
+        return Ranking.BestPerPlayer(games)
             .Select((r, i) => new LeaderboardRow(
                 i + 1,
                 r.Name,
                 r.Score,
-                r.PlayedAt == DateTime.MinValue
-                    ? $"{r.Duration.TotalSeconds:0.0} {T["Seconds"]}"
-                    : $"{r.Duration.TotalSeconds:0.0} {T["Seconds"]} · {r.PlayedAt:dd.MM.yyyy}",
+                $"{T.Format("Games", games.Count(g => Ranking.SamePlayer(g.Name, r.Name)))} · {r.Duration.TotalSeconds:0.0} {T["Seconds"]}",
                 i < Medals.Length ? Medals[i] : (Color)Application.Current!.Resources["CardBorder"],
                 i == 0))
             .ToList();

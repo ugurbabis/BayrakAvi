@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace BayrakAvi.Models;
 
 /// <summary>
@@ -18,12 +20,21 @@ public static class Ranking
     public static PlayerResult? Best(IEnumerable<PlayerResult> results, string mode) =>
         Sort(results.Where(r => r.Mode == mode && r.Score > 0)).FirstOrDefault();
 
+    static readonly CultureInfo Turkish = CultureInfo.GetCultureInfo("tr-TR");
+
     /// <summary>
-    /// Names are unique on the leaderboard: a name that has already played cannot be used again.
-    /// Spaces around it and upper/lower case do not make a new name.
+    /// A name is an account: the same name always means the same player, whatever the case or the spaces.
+    /// "Ismail", "ISMAIL", "İsmail" and "ismail" are one player (I, ı, İ and i count as the same letter,
+    /// so it works whether the name is typed with a Turkish or an English keyboard).
     /// </summary>
-    public static bool IsNameTaken(IEnumerable<PlayerResult> results, string name) =>
-        results.Any(r => string.Equals(r.Name.Trim(), name.Trim(), StringComparison.CurrentCultureIgnoreCase));
+    public static string NameKey(string name) =>
+        string.Join(' ', name.Split(' ', StringSplitOptions.RemoveEmptyEntries)).ToLower(Turkish).Replace('ı', 'i');
+
+    public static bool SamePlayer(string a, string b) => NameKey(a) == NameKey(b);
+
+    /// <summary>One row per player: each player's best game, best first.</summary>
+    public static List<PlayerResult> BestPerPlayer(IEnumerable<PlayerResult> results) =>
+        Sort(results.GroupBy(r => NameKey(r.Name)).Select(games => Sort(games)[0]));
 
     /// <summary>"6x3" -> (6, 3). Used to show and filter the leaderboard by difficulty and rounds.</summary>
     public static (int Holes, int Rounds) ParseMode(string mode)

@@ -17,7 +17,8 @@ public static class Leaderboard
 
     public static PlayerResult? Best(string mode) => Ranking.Best(All, mode);
 
-    public static bool IsNameTaken(string name) => Ranking.IsNameTaken(All, name);
+    /// <summary>Every game of one player (any mode), oldest first.</summary>
+    public static List<PlayerResult> GamesOf(string name) => [.. All.Where(r => Ranking.SamePlayer(r.Name, name))];
 
     /// <summary>Saves a finished game. Returns true if it is a new record of its mode.</summary>
     public static bool Add(PlayerResult result)
@@ -80,5 +81,7 @@ public static class Leaderboard
             foreach (string prefix in new[] { "best_score_", "best_name_", "best_time_" })
                 Preferences.Default.Remove($"{prefix}t{holes}");
         }
+        Preferences.Default.Remove("achievements");   // before accounts, badges were kept for the whole device
+        Preferences.Default.Remove("flags_found");
     }
 }

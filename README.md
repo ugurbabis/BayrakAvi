@@ -31,8 +31,8 @@ Joker kullanıldıktan sonra o turda tahmin yapılamaz; önceden yapılan tahmin
 ## Özellikler
 
 - Zorluk (4, 6 veya 9 kapak) ve tur sayısı (1, 3, 5 ya da 1–20 arası yazılarak); çok turda puanlar toplanır.
-- Birden fazla oyuncu sırayla oynar. Her isim bir kez kullanılabilir (büyük/küçük harf fark etmez).
-- **Liderlik tablosu:** bütün oyunlar cihaza kaydedilir, uygulama kapansa da kalır. Her zorluk ve tur sayısı için ayrı sıralama: puana, eşitlikte süreye göre. Birincinin yanında kupa durur.
+- Birden fazla oyuncu sırayla oynar. İsim bir hesaptır: aynı isimle (büyük/küçük harf fark etmez) giren oyuncu kendi oyunlarından ve başarımlarından devam eder.
+- **Liderlik tablosu:** bütün oyunlar cihaza kaydedilir, uygulama kapansa da kalır. Her zorluk ve tur sayısı için ayrı sıralama, her oyuncu en iyi oyunuyla bir kez: puana, eşitlikte süreye göre. Birincinin yanında kupa durur.
 - Rekor, o modun liderlik tablosundaki birincidir. Rekor için puan 0'dan büyük olmalı; eşit puanda daha kısa süre rekoru alır.
 - 8 başarım (rozet). Tahmin serisi her oyuncu için ayrı sayılır.
 - 7 bayraktan biri seçilebilir: Türkiye, ABD, Almanya, Fransa, İtalya, Ukrayna, Japonya.
@@ -54,7 +54,7 @@ dotnet run --project BayrakAvi.csproj -f net10.0-windows10.0.19041.0
 
 ## Testler
 
-Oyun kuralları (puan tablosu, tahmin, jokerler, tur toplamı, rekor kuralı, sıralama, benzersiz isim, başarım koşulları) `BayrakAvi.Tests` projesinde birim testlerle denenir:
+Oyun kuralları (puan tablosu, tahmin, jokerler, tur toplamı, rekor kuralı, sıralama, isim eşleştirme, başarım koşulları) `BayrakAvi.Tests` projesinde birim testlerle denenir:
 
 ```powershell
 dotnet test BayrakAvi.Tests/BayrakAvi.Tests.csproj
@@ -66,7 +66,7 @@ Ayrıntılı anlatım (mülakat için): [docs/ARCHITECTURE.md](docs/ARCHITECTURE
 
 | Klasör / dosya | İçerik |
 |---|---|
-| `Models/` | Saf kurallar (MAUI yok, test edilir): `GameEngine` (tur), `GameSession` (oyuncunun oyunu), `RecordRules`, `AchievementRules`, `Ranking` (sıralama, benzersiz isim); ayrıca bayrak çizimleri (`FlagDesign`) ve tablo satırları (`LeaderboardRow`) |
+| `Models/` | Saf kurallar (MAUI yok, test edilir): `GameEngine` (tur), `GameSession` (oyuncunun oyunu), `RecordRules`, `AchievementRules`, `Ranking` (sıralama, isimden hesap); ayrıca bayrak çizimleri (`FlagDesign`) ve tablo satırları (`LeaderboardRow`) |
 | `Services/` | Cihaza kayıt ve ses: `GameSettings`, `Leaderboard`, `Achievements`, `Sfx` |
 | `MainPage.xaml` + `MainPage.*.cs` | Ekran; görevine göre bölünmüş: `Round` (tur akışı), `Board` (tahta), `Results` (sonuç kartı), `Leaderboard` (liderlik tablosu), `Menus` (menüler) |
 | `Controls/` | Kapak, dalgalanan bayrak, seçim satırları gibi görünümler |
