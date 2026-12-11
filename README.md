@@ -26,7 +26,17 @@ Puanlar ilk denemede 100'den son denemede 25'e eşit adımlarla düşer:
 
 Joker kullanıldıktan sonra o turda tahmin yapılamaz; önceden yapılan tahmin geçerli kalır.
 
-**Klavye:** 1–9 tuşları kapak açar, Esc geri döner (tur sırasında menüye çıkar).
+**Klavye:** oyun baştan sona klavyeyle oynanır.
+
+| Tuş | Ne yapar |
+|---|---|
+| Ok tuşları, Tab | Butonlar ve bayraklar arasında gezinir (her kart açılınca ilk butonu seçili gelir) |
+| Enter, Space | Seçili butona basar, seçili bayrağı seçer |
+| 1–9 | Kapak açar |
+| Shift + 1–9 | O kapağı tahmin eder (tekrar basınca tahmin kalkar) |
+| J | Joker: boş kapak ele |
+| H | Joker: tek mi çift mi? |
+| Esc | Geri döner (tur sırasında menüye çıkar) |
 
 ## Özellikler
 

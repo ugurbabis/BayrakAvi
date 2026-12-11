@@ -23,6 +23,9 @@ public static class FlagSwatch
             Content = Draw(design, height),
         };
         item.GestureRecognizers.Add(new TapGestureRecognizer { Command = new Command(onTap) });
+#if WINDOWS
+        KeyboardFocus.Attach(item, onTap);   // Tab / arrow keys reach it, Enter picks it
+#endif
         return item;
     }
 

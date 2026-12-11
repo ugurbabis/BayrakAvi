@@ -73,8 +73,14 @@ public partial class MainPage : ContentPage
             c.IsVisible = c == card;
         Dim.Opacity = card is null ? 0 : 1;   // opacity, not IsVisible: collapsing it left stale pieces on Windows
         Dim.InputTransparent = card is null;
+        GameArea.IsEnabled = card is null;   // the keyboard focus must not wander to the buttons under the card
         if (card == StartCard) NameEntry.Focus();
+        else FocusFirstButton(card ?? GuessCard);   // in a round: the guess chips, not Reset at the bottom
     }
+
+    /// <summary>Puts the keyboard focus on the first button in a card, so Enter works at once.</summary>
+    void FocusFirstButton(Border card) => Dispatcher.Dispatch(() =>
+        card.GetVisualTreeDescendants().OfType<Button>().FirstOrDefault(b => b.IsVisible && b.IsEnabled)?.Focus());
 
     // ---------- Keyboard (called from the Windows key handler) ----------
 
@@ -83,6 +89,34 @@ public partial class MainPage : ContentPage
     {
         if (CurrentCard() is not null || n > holes.Length) return false;
         _ = OpenHoleAsync(holes[n - 1]);
+        return true;
+    }
+
+    /// <summary>Shift + a number: guesses (or un-guesses) that hole, like tapping its guess chip.</summary>
+    bool TryGuess(int n)
+    {
+        if (CurrentCard() is not null || n > holes.Length) return false;
+        if (!game.CanGuess) return true;   // the guess is locked: nothing to do, but the key was meant for it
+        int? guess = game.Guess == n ? null : n;
+        GuessChips.Select(guess);
+        game.SetGuess(guess);
+        RefreshStats();
+        return true;
+    }
+
+    /// <summary>J: the "remove an empty hole" joker.</summary>
+    bool TryRemoveJoker()
+    {
+        if (CurrentCard() is not null) return false;
+        if (RemoveJokerButton.IsEnabled) OnRemoveJokerClicked(null, EventArgs.Empty);
+        return true;
+    }
+
+    /// <summary>H: the "odd or even?" joker.</summary>
+    bool TryHintJoker()
+    {
+        if (CurrentCard() is not null) return false;
+        if (HintJokerButton.IsEnabled) OnHintJokerClicked(null, EventArgs.Empty);
         return true;
     }
 

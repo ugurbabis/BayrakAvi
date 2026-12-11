@@ -39,7 +39,8 @@ Kurallar MAUI'ye bağlı değildir. Bu yüzden `BayrakAvi.Tests` onları pencere
 | `MainPage.Results.cs` | Sonuç kartı ve başarım bildirimi. |
 | `MainPage.Leaderboard.cs` | Liderlik tablosu kartı (zorluk ve tur filtreli, dönen kupa), satırdaki ✕ ile tek oyuncuyu silme ve Sıfırla. |
 | `MainPage.Menus.cs` | Menü, Kurallar, Ayarlar, Başarımlar, Geliştiriciler kartları. |
-| `Platforms/Windows/MainPage.Windows.cs` | Klavye: 1-9 kapak açar, Esc geri döner. |
+| `Platforms/Windows/MainPage.Windows.cs` | Klavye kısayolları: 1-9 kapak açar, Shift+1-9 tahmin, J ve H jokerler, Esc geri. Ok tuşlarıyla gezinme (WinUI XY focus) burada açılır. |
+| `Platforms/Windows/KeyboardFocus.cs` | Buton olmayan bayrak kutucuklarını Tab ve ok tuşlarıyla seçilebilir yapar; Enter/Space dokunma gibi çalışır. |
 | `Controls/` | Yeniden kullanılan görünümler: `HoleView` (kapak), `FlagView` (dalgalanan bayrak), `ChoiceRow`, `FlagPicker` (oyun öncesi bayrak seçimi), `FlagBadge` (liderlik satırındaki küçük bayrak), `LanguagePicker`, `SpriteView`. |
 | `Localization/` | `Loc` sınıfı ve 4 dildeki metinler. XAML'de `{l:T Anahtar}` ile kullanılır. |
 | `Tools/` | Piksel sanatı, Blender sprite'larını ve sesleri üreten Python betikleri. `Tools/celebration`: bayrak bulununca oynayan kutlama animasyonu (Remotion, React). Her renk teması için 30 saydam PNG kare üretir. |
@@ -106,6 +107,9 @@ MAUI `Preferences` ile cihazda, `Services/` içindeki sınıflarda. Liderlik tab
 
 **Bayrak bulununca ne oynuyor?**
 `HoleView.OpenAsync` kapak açılırken o temanın 30 karesini yükler, bayrak yükselirken `PlayCelebration` ile oynatır. Kareler Remotion ile çizildi (`Tools/celebration`). Animasyon deliğin dışına taşar; bu sırada delik `ZIndex = 1` ile komşu deliklerin üstüne alınır.
+
+**Klavyeyle nasıl oynanıyor?**
+Kısayollar sayfaya `KeyboardAccelerator` olarak eklenir (`MainPage.Windows.cs`) ve `TryOpenHole`, `TryGuess`, `TryRemoveJoker`, `TryHintJoker`, `GoBack` metotlarını çağırır. Bu metotlar kısayol o an geçerli değilse `false` döner; o zaman tuş normal yoluna devam eder (ör. isim kutusuna "J" yazılır). Bir kart açılınca `ShowCard` ilk butonuna odak verir ve arkadaki oyun alanını (`GameArea`) devre dışı bırakır; böylece odak kartın altındaki butonlara kaçmaz. Tur başlayınca odak tahmin butonlarına geçer.
 
 **Dil değişince ne oluyor?**
 `Loc.Instance` dili değiştirir ve `PropertyChanged` yayar. XAML'deki metinler kendiliğinden yenilenir. Koddan yazılan metinleri `OnLanguageChanged` yeniler.

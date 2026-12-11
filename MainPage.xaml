@@ -15,7 +15,7 @@
         <Grid RowDefinitions="*,Auto" Padding="20,24,20,20" RowSpacing="16">
 
             <!-- ===== GAME ===== -->
-            <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="18">
+            <Grid x:Name="GameArea" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="18">
 
                 <Grid ColumnDefinitions="*,Auto">
                     <VerticalStackLayout>
