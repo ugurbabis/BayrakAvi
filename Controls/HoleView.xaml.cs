@@ -64,9 +64,6 @@ public partial class HoleView : ContentView
         NumberLabel.FontSize = 24 * k;
         // the pit's centre is 10 art rows above the bottom of a frame
         double pit = h * 10 / ArtHeight;
-        Glow.WidthRequest = w * 0.62;
-        Glow.HeightRequest = h * 0.3;
-        Glow.Margin = new Thickness(0, 0, 0, pit - h * 0.15);
         EmptyMark.FontSize = 26 * k;
         EmptyMark.Margin = new Thickness(0, 0, 0, pit - 4 * k);
         Flag.Scale = k;
@@ -110,9 +107,8 @@ public partial class HoleView : ContentView
         }
 
         Flag.TranslationY = 50;
-        Flag.IsVisible = Glow.IsVisible = true;
+        Flag.IsVisible = true;
         await Task.WhenAll(
-            Glow.FadeToAsync(0.35, 300),
             Flag.FadeToAsync(1, 200),
             Flag.TranslateToAsync(0, 0, 600, Easing.SpringOut));
     }
@@ -141,8 +137,8 @@ public partial class HoleView : ContentView
         Opacity = 1;
         foreach (var frame in dustFrames) frame.Opacity = 0;
         NumberLabel.Opacity = 1;
-        Glow.Opacity = Flag.Opacity = EmptyMark.Opacity = 0;
+        Flag.Opacity = EmptyMark.Opacity = 0;
         // Collapse them too: on Windows, views left at opacity 0 briefly showed up as stray pieces.
-        Glow.IsVisible = Flag.IsVisible = EmptyMark.IsVisible = false;
+        Flag.IsVisible = EmptyMark.IsVisible = false;
     }
 }

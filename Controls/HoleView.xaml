@@ -15,8 +15,6 @@
 
         <!-- Contents, shown after opening. Borders, not Ellipse shapes: on Windows MAUI shapes are
              Win2D canvases, which left stale pieces on screen while things moved. -->
-        <Border x:Name="Glow" StrokeShape="Ellipse" StrokeThickness="0" Background="{StaticResource Accent}"
-                Opacity="0" IsVisible="False" VerticalOptions="End" HorizontalOptions="Center" />
         <Label x:Name="EmptyMark" Text="✕" TextColor="{StaticResource Muted}" Opacity="0" IsVisible="False"
                HorizontalOptions="Center" VerticalOptions="End" />
         <c:FlagView x:Name="Flag" Opacity="0" IsVisible="False" HorizontalOptions="Center" VerticalOptions="End" AnchorY="1" />
