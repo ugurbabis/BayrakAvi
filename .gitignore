@@ -1,6 +1,8 @@
 bin/
 obj/
 .vs/
+*.nupkg
+*.snupkg
 *.user
 *.suo
 anti-slop/
