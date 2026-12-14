@@ -52,12 +52,17 @@ Joker kullanıldıktan sonra o turda tahmin yapılamaz; önceden yapılan tahmin
 - 5 renk teması (yeşil, mavi, mor, pembe, turkuaz): uygulama her açılışta birini rastgele seçer; bütün vurgu renkleri ona göre değişir.
 - Bayrak bulununca sade bir kutlama animasyonu (halka, kıvılcımlar, parıltılar) oynar. Remotion ile üretildi (`Tools/celebration`), temanın renginde.
 
-## Çalıştırma
+## Derste çalıştırma
 
-Gerekenler: Windows 10/11, [.NET 10 SDK](https://dotnet.microsoft.com/download) ve MAUI iş yükü
-(`dotnet workload install maui`), ya da Visual Studio 2022/2026 içinde ".NET MAUI" iş yükü.
+Windows 10/11 x64 bilgisayarda repoyu klonla ve klasörün içindeki **BayrakAvi.cmd** dosyasına çift tıkla. İlk açılışta hazır oyunu GitHub'dan indirir. Sonraki açılışlarda aynı klasördeki kopyayı çevrimdışı çalıştırır. Bu yol Visual Studio, NuGet ve yönetici yetkisi gerektirmez.
 
-Visual Studio'da `BayrakAvi.sln` dosyasını aç, hedef olarak **Windows Machine** seç ve çalıştır.
+İnternet kısıtlıysa [Windows ZIP dosyasını](https://github.com/ugurbabis/BayrakAvi/releases/latest/download/BayrakAvi-Windows-x64.zip) önceden indirip **BayrakAvi.cmd** dosyasının yanına koy. ZIP'in tamamını ayrı bir klasöre çıkarıp **BayrakAvi.exe** dosyasını açmak da yeterli.
+
+## Visual Studio ile geliştirme
+
+Gerekenler: Windows 10/11 x64, [.NET 10 SDK](https://dotnet.microsoft.com/download) ve Visual Studio 2026 içinde ".NET MAUI" iş yükü. Proje paketleri klonun içindeki `.nuget/packages` klasörüne geri yükler.
+
+Visual Studio'da `BayrakAvi.sln` dosyasını aç, hedef olarak **Windows Machine** seç ve **F5**'e bas.
 Komut satırından:
 
 ```powershell

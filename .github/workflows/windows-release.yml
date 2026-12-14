@@ -1,0 +1,85 @@
+name: Windows x64
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-release
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-2025
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Install the Windows MAUI workload
+        run: dotnet workload install maui-windows
+
+      - name: Test game rules
+        run: dotnet test BayrakAvi.Tests/BayrakAvi.Tests.csproj -c Release
+
+      - name: Publish the standalone game
+        run: |
+          $publish = Join-Path $env:RUNNER_TEMP 'bayrakavi-publish'
+          dotnet publish BayrakAvi.csproj -f net10.0-windows10.0.19041.0 -c Release --self-contained true --output "$publish"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          foreach ($file in 'BayrakAvi.exe', 'coreclr.dll', 'Microsoft.UI.Xaml.dll') {
+              if (-not (Test-Path (Join-Path $publish $file) -PathType Leaf)) {
+                  throw "Publish output is missing $file."
+              }
+          }
+          $zip = Join-Path $env:RUNNER_TEMP 'BayrakAvi-Windows-x64.zip'
+          tar.exe -a -cf "$zip" -C "$publish" .
+
+      - name: Verify the classroom launcher
+        run: |
+          $smoke = Join-Path $env:RUNNER_TEMP 'Bayrak Avi smoke test'
+          New-Item -ItemType Directory -Path $smoke | Out-Null
+          Copy-Item BayrakAvi.cmd $smoke
+          Copy-Item (Join-Path $env:RUNNER_TEMP 'BayrakAvi-Windows-x64.zip') $smoke
+          $exe = Join-Path $smoke '.bayrakavi\windows-x64\BayrakAvi.exe'
+          Push-Location $smoke
+          try {
+              cmd.exe /d /c 'BayrakAvi.cmd < nul'
+              if ($LASTEXITCODE -ne 0) { throw "Launcher failed with exit code $LASTEXITCODE." }
+              $deadline = (Get-Date).AddSeconds(45)
+              do {
+                  $game = Get-Process -Name BayrakAvi -ErrorAction SilentlyContinue |
+                      Where-Object { $_.Path -eq $exe }
+                  if ($game.MainWindowHandle) { break }
+                  Start-Sleep -Milliseconds 500
+              } while ((Get-Date) -lt $deadline)
+              if (-not $game.MainWindowHandle) { throw 'BayrakAvi did not open a window.' }
+          } finally {
+              Get-Process -Name BayrakAvi -ErrorAction SilentlyContinue |
+                  Where-Object { $_.Path -eq $exe } | Stop-Process
+              Pop-Location
+          }
+
+      - name: Upload the Windows release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "windows-${env:GITHUB_SHA}"
+          $zip = Join-Path $env:RUNNER_TEMP 'BayrakAvi-Windows-x64.zip'
+          gh release view $tag --repo $env:GITHUB_REPOSITORY 2>$null
+          if ($LASTEXITCODE -eq 0) {
+              gh release upload $tag "$zip" --clobber --repo $env:GITHUB_REPOSITORY
+          } else {
+              gh release create $tag "$zip" --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --latest --title "Bayrak Avi - Windows x64" --notes 'Extract the whole ZIP, then open BayrakAvi.exe.'
+          }

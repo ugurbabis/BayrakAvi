@@ -1,6 +1,9 @@
 bin/
 obj/
 .vs/
+.nuget/packages/
+.bayrakavi/
+/BayrakAvi-Windows-x64.zip
 *.nupkg
 *.snupkg
 *.user
